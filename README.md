@@ -25,11 +25,13 @@ O script pergunta, nesta ordem:
 
 ### Depois de gerar
 
-Abra a pasta do projeto e peça para a sua IA:
+Abra a pasta do projeto na sua IA (Claude Code, Antigravity...) e escreva só:
 
-> Leia e execute o `INTEGRATION-ALL.md`.
+> ## **Faça a integração**
 
-A IA instala as dependências, cria os `.env`, liga as peças, testa cada stack (local e com Docker), apaga os arquivos de integração e, por fim, pergunta se você já tem documentação ou uma ideia do projeto.
+Primeiro a IA confere se está instalado tudo o que as stacks escolhidas precisam (Node, Python, Docker, psql, contas do Supabase/Neon...). Se faltar algo, ela **para sem mexer em nada** e explica a instalação passo a passo, com o link oficial. Instale, feche e abra o terminal, e mande **Faça a integração** de novo.
+
+Com tudo instalado, a IA instala as dependências, cria os `.env`, liga as peças, testa cada stack (local e com Docker), apaga os arquivos de integração e, por fim, pergunta se você já tem documentação ou uma ideia do projeto.
 
 ### Sem perguntas (CI e scripts)
 

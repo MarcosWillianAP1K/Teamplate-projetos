@@ -2,6 +2,14 @@
 
 > Arquivo temporário. Apague depois que a integração estiver aprovada (veja `INTEGRATION-ALL.md`).
 
+## Pré-requisitos (confira antes de editar — passo 0 do `INTEGRATION-ALL.md`)
+
+| O que | Obrigatório? | Como conferir | Se faltar (oficial) |
+|---|---|---|---|
+| Node.js 22+ e npm | Sim | `node -v` (≥ 22) e `npm -v` | https://nodejs.org/pt/download (instalador LTS) |
+
+Obrigatório faltando: **pare antes de editar** e siga o passo 0 do `INTEGRATION-ALL.md` (explicar a instalação e pedir para o usuário mandar "Faça a integração" de novo).
+
 ## O que esta peça precisa das outras
 
 - **Backend:** em dev, o Vite repassa `/api` e `/socket.io` para `http://localhost:3000` (veja `server.proxy` no `vite.config.ts`). No Docker, o destino vem de `VITE_BACKEND_PROXY_TARGET=http://backend:3000`. O `VITE_API_URL` no `Frontend/.env` aponta para a API (`http://localhost:3000/api`). Sem backend no projeto, use `VITE_USE_MOCK_DATA=true` para a tela de exemplo funcionar sem API.

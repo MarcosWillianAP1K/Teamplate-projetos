@@ -198,3 +198,20 @@ test("Neon: client com getPool no backend, pg instalado, sem container de banco"
   assert.ok(!p.read("docker-compose.yml").includes("postgres"));
   assert.ok(p.read("AGENTS.md").includes("Arquitetura do Banco (Neon)"));
 });
+
+test("toda peça declara Pré-requisitos e o INTEGRATION-ALL começa por eles", () => {
+  for (const p of listPieces()) {
+    assert.match(fs.readFileSync(path.join(p.dir, "INTEGRATION.md"), "utf8"), /^## Pré-requisitos/m, `${p.id} sem Pré-requisitos`);
+  }
+  const p = gen({ ...ALL, database: "postgres-docker" });
+  const all = p.read("INTEGRATION-ALL.md");
+  assert.ok(all.indexOf("0. [ ] **Pré-requisitos") < all.indexOf("1. [ ] **Dependências"));
+  assert.ok(all.includes("docker compose version") && all.includes("Faça a integração"));
+  assert.ok(!p.read("Database/INTEGRATION.md").includes("PostgreSQL 16 (servidor"), "com Docker não pede Postgres local");
+  assert.ok(p.read("AGENTS.md").includes("Faça a integração"));
+  // sem pendência: limpeza automática e portas conferidas no fim
+  assert.ok(all.includes("**sem pedir aprovação**") && all.includes("Get-NetTCPConnection"));
+  for (const f of p.list.filter((f) => /INTEGRATION/.test(f))) {
+    assert.ok(!/registre (a|isso como) pendência/.test(p.read(f)), `${f} ainda manda deixar pendência`);
+  }
+});

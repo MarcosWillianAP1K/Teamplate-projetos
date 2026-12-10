@@ -133,6 +133,7 @@ Um banco traz o client para cada linguagem em `adapters/<type>-<lang>/`. Exemplo
 5. **`piece.json`:** preencha os campos da seção 3. `tasks` usa os comandos nativos da stack (pip, poetry, flutter, dotnet…). Tudo que é só de teste vai para `testFiles` e `when.tests`; tudo de Docker vai para `dockerFiles`.
 6. **`AGENTS.md`:** a arquitetura, no formato da seção 5.
 7. **`INTEGRATION.md`:** seções obrigatórias, com estes nomes (o `INTEGRATION-ALL.md` aponta para elas):
+   - `## Pré-requisitos`: tabela com tudo que precisa estar instalado (runtime, CLI, banco) ou existir (conta), se é obrigatório, o comando que confere a versão e o link oficial de download (ou da documentação oficial). O passo 0 do `INTEGRATION-ALL.md` lê essa tabela;
    - `## Passos`: instalação **com o comando da stack**, `.env`, e a cola com as outras peças;
    - `## Como testar`: checagem de tipos/compilação, testes, build, subir em dev **com os comandos da stack**, e o critério de "pronto".
 8. **Docker** (se a stack roda em container): `Dockerfile`, `.dockerignore`, `docker/services.yml` (serviço indentado 2 espaços, `networks: [app-network]`), e `docker/override.yml` para hot-reload.

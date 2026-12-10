@@ -2,6 +2,15 @@
 
 > Arquivo temporário. Apague depois que a integração estiver aprovada (veja `INTEGRATION-ALL.md`).
 
+## Pré-requisitos (confira antes de editar — passo 0 do `INTEGRATION-ALL.md`)
+
+| O que | Obrigatório? | Como conferir | Se faltar (oficial) |
+|---|---|---|---|
+| Conta e projeto no Neon | Sim (as URLs vêm de lá) | o usuário confirma que tem o projeto criado | https://console.neon.tech (guia: https://neon.com/docs/get-started/signing-up) |
+| Cliente `psql` | Não (o SQL Editor do painel substitui) | `psql --version` | https://www.postgresql.org/download/ |
+
+Obrigatório faltando: **pare antes de editar** e siga o passo 0 do `INTEGRATION-ALL.md` (explicar a instalação e pedir para o usuário mandar "Faça a integração" de novo).
+
 ## O que o gerador já fez
 
 - Copiou `database.sql`, `migrations/` e `seeds/` para `Database/`.
@@ -14,7 +23,7 @@
    - a URL **pooled** (com `-pooler` no host) → `DATABASE_URL` no `Backend/.env`;
    - a URL **direta** (sem `-pooler`) → `DATABASE_URL_UNPOOLED` no `Database/.env` (copie de `Database/.env.example`).
 
-   **Nunca invente a URL** nem a escreva em arquivo versionado. Sem as URLs, pare e peça ao usuário.
+   **Nunca invente a URL** nem a escreva em arquivo versionado. As URLs são pedidas no passo 0 do `INTEGRATION-ALL.md`, antes de editar.
 2. **Criar as tabelas**, de um destes jeitos:
    - pelo painel: **SQL Editor** → cole `Database/database.sql` e rode; depois `Database/seeds/01_seed_exemplo.sql`;
    - pelo terminal (precisa do `psql`):

@@ -2,6 +2,16 @@
 
 > Arquivo temporário (na raiz do projeto como `INTEGRATION-DOCS-PROJETO.md`). Apague depois que a integração estiver aprovada (veja `INTEGRATION-ALL.md`).
 
+## Pré-requisitos (confira antes de editar — passo 0 do `INTEGRATION-ALL.md`)
+
+| O que | Obrigatório? | Como conferir | Se faltar (oficial) |
+|---|---|---|---|
+| Node.js 22+ (script de docstrings) | Sim | `node -v` | https://nodejs.org/pt/download |
+| Python 3.10+ e pip | Só para o site MkDocs | `python --version` e `python -m pip --version` | https://www.python.org/downloads/ (no Windows, marque "Add python.exe to PATH") |
+| MkDocs Material | Só para o site MkDocs | `mkdocs --version` | `python -m pip install mkdocs-material` — https://squidfunk.github.io/mkdocs-material/getting-started/ |
+
+Obrigatório faltando: **pare antes de editar** e siga o passo 0 do `INTEGRATION-ALL.md` (explicar a instalação e pedir para o usuário mandar "Faça a integração" de novo).
+
 ## O que o gerador já fez
 
 - Copiou `docs/` (README, `architecture.md`, `DocsProjeto/`), `mkdocs.yml` e `scripts/generate-docstrings-doc.js`.
@@ -18,8 +28,8 @@
 
 ```bash
 node scripts/generate-docstrings-doc.js
-pip install mkdocs-material   # só com o usuário de acordo, se ainda não tiver
+python -m pip install mkdocs-material   # só se o usuário autorizou no passo 0 e ainda não tiver
 mkdocs build                  # tem que terminar sem erro
 ```
 
-Pronto quando: `mkdocs build` termina sem erro. Sem Python/MkDocs instalados, rode só o primeiro comando e registre a pendência.
+Pronto quando: `mkdocs build` termina sem erro. Se o usuário escolheu no passo 0 deixar o MkDocs de fora, rode só o primeiro comando (não é pendência). Apague a pasta `site/` gerada pelo build.

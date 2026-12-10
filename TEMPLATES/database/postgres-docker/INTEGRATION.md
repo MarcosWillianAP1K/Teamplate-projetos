@@ -2,6 +2,20 @@
 
 > Arquivo temporário. Apague depois que a integração estiver aprovada (veja `INTEGRATION-ALL.md`).
 
+## Pré-requisitos (confira antes de editar — passo 0 do `INTEGRATION-ALL.md`)
+
+| O que | Obrigatório? | Como conferir | Se faltar (oficial) |
+|---|---|---|---|
+<!-- @if docker -->
+| Docker (já conferido no passo 0) | Sim | `docker compose version` | https://docs.docker.com/get-started/get-docker/ |
+| Cliente `psql` | Não (o Adminer substitui) | `psql --version` | https://www.postgresql.org/download/ |
+<!-- @endif -->
+<!-- @if !docker -->
+| PostgreSQL 16 (servidor + `psql`) | Sim | `psql --version` (≥ 16) | https://www.postgresql.org/download/ |
+<!-- @endif -->
+
+Obrigatório faltando: **pare antes de editar** e siga o passo 0 do `INTEGRATION-ALL.md` (explicar a instalação e pedir para o usuário mandar "Faça a integração" de novo).
+
 ## O que o gerador já fez
 
 - Copiou o client para `Backend/core/database/postgres.client.ts`, se o projeto tem backend.

@@ -13,7 +13,7 @@ VALUES
   ),
   (
     '22222222-2222-4222-8222-222222222222',
-    'Integração Frontend React 19 + Tailwind v4',
+    'Integração Frontend + Backend + Banco',
     'Consumo via HttpClient com Envelope Pattern e fallback resiliente.',
     'frontend',
     TRUE

@@ -2,6 +2,14 @@
 
 > Arquivo temporário. Apague depois que a integração estiver aprovada (veja `INTEGRATION-ALL.md`).
 
+## Pré-requisitos (confira antes de editar — passo 0 do `INTEGRATION-ALL.md`)
+
+| O que | Obrigatório? | Como conferir | Se faltar (oficial) |
+|---|---|---|---|
+| Node.js 22+ e npm | Sim | `node -v` (≥ 22) e `npm -v` | https://nodejs.org/pt/download (instalador LTS) |
+
+Obrigatório faltando: **pare antes de editar** e siga o passo 0 do `INTEGRATION-ALL.md` (explicar a instalação e pedir para o usuário mandar "Faça a integração" de novo).
+
 ## O que esta peça precisa das outras
 
 - **Banco:** o client do banco vem da peça de banco e fica em `Backend/core/` (ex.: `core/database/postgres.client.ts` ou `core/supabase/supabase.client.ts`). Siga o `Database/INTEGRATION.md` para ativá-lo. Se não houver pasta `Database/`, o backend roda só com a feature `exemplo` em memória: não há nada a ligar.

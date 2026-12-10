@@ -2,6 +2,14 @@
 
 > Arquivo temporário (na raiz do projeto como `INTEGRATION-DOCS-SPRINTS.md`). Apague depois que a integração estiver aprovada (veja `INTEGRATION-ALL.md`).
 
+## Pré-requisitos (confira antes de editar — passo 0 do `INTEGRATION-ALL.md`)
+
+| O que | Obrigatório? | Como conferir | Se faltar (oficial) |
+|---|---|---|---|
+| Nada para instalar | — | — | Só Markdown. |
+
+Obrigatório faltando: **pare antes de editar** e siga o passo 0 do `INTEGRATION-ALL.md` (explicar a instalação e pedir para o usuário mandar "Faça a integração" de novo).
+
 ## O que o gerador já fez
 
 - Copiou `docs/DocsSprints/` (hub `visao_geral.md`, `template-sprint.md` e `sprints/sprint-exemplo.md`).

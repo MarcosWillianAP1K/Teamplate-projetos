@@ -619,8 +619,11 @@ async function main() {
       console.log("\nPendências (também anotadas no INTEGRATION-ALL.md):");
       for (const p of result.pending) console.log(`  - ${p}`);
     }
-    console.log("\nPróximo passo: abra a pasta do projeto e peça para sua IA:");
-    console.log('  "Leia e execute o INTEGRATION-ALL.md."\n');
+    console.log("\nPróximo passo: abra a pasta do projeto na sua IA e escreva só:\n");
+    console.log("  ╔═══════════════════════════╗");
+    console.log("  ║    Faça a integração      ║");
+    console.log("  ╚═══════════════════════════╝\n");
+    console.log("Ela confere primeiro o que precisa estar instalado; se faltar algo, explica como instalar.\n");
   } finally {
     rl?.close();
   }

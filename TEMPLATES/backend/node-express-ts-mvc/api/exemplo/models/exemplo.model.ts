@@ -35,7 +35,7 @@ const ITENS_INICIAIS: ItemExemplo[] = [
   },
   {
     id: '22222222-2222-4222-8222-222222222222',
-    nome: 'Integração Frontend React 19 + Tailwind v4',
+    nome: 'Integração Frontend + Backend + Banco',
     descricao: 'Consumo via HttpClient com Envelope Pattern e fallback resiliente para mocks.',
     categoria: 'frontend',
     status_ativo: true,

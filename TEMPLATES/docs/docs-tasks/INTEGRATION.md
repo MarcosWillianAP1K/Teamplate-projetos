@@ -2,6 +2,20 @@
 
 > Arquivo temporário (na raiz do projeto como `INTEGRATION-DOCS-TASKS.md`). Apague depois que a integração estiver aprovada (veja `INTEGRATION-ALL.md`).
 
+## Pré-requisitos (confira antes de editar — passo 0 do `INTEGRATION-ALL.md`)
+
+| O que | Obrigatório? | Como conferir | Se faltar (oficial) |
+|---|---|---|---|
+<!-- @if board-github -->
+| Conta no GitHub com o repositório do projeto | Sim | o usuário confirma | https://github.com/signup — Projects: https://docs.github.com/pt/issues/planning-and-tracking-with-projects |
+| GitHub CLI (`gh`) | Não (dá para criar o Project pelo site) | `gh --version` | https://cli.github.com/ |
+<!-- @endif -->
+<!-- @if board-jira -->
+| Conta no Jira (Atlassian) com um projeto Scrum | Sim | o usuário confirma | https://www.atlassian.com/software/jira — guia: https://support.atlassian.com/jira-software-cloud/ |
+<!-- @endif -->
+
+Obrigatório faltando: **pare antes de editar** e siga o passo 0 do `INTEGRATION-ALL.md` (explicar a instalação e pedir para o usuário mandar "Faça a integração" de novo).
+
 ## O que o gerador já fez
 
 - Copiou `docs/DocsTasks/` (README com as categorias, `template-card.md`, `exemplo-cards.md`) e o guia do board escolhido.

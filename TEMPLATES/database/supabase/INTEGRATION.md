@@ -2,6 +2,14 @@
 
 > Arquivo temporário. Apague depois que a integração estiver aprovada (veja `INTEGRATION-ALL.md`).
 
+## Pré-requisitos (confira antes de editar — passo 0 do `INTEGRATION-ALL.md`)
+
+| O que | Obrigatório? | Como conferir | Se faltar (oficial) |
+|---|---|---|---|
+| Conta e projeto no Supabase | Sim (as chaves vêm de lá) | o usuário confirma que tem o projeto criado | https://supabase.com/dashboard (guia: https://supabase.com/docs/guides/getting-started) |
+
+Obrigatório faltando: **pare antes de editar** e siga o passo 0 do `INTEGRATION-ALL.md` (explicar a instalação e pedir para o usuário mandar "Faça a integração" de novo).
+
 ## O que o gerador já fez
 
 - Copiou o client do backend para `Backend/core/supabase/supabase.client.ts`, se o projeto tem backend.
@@ -24,4 +32,4 @@
   npx tsx -e "import { supabase } from './core/supabase/supabase.client.ts'; const { count, error } = await supabase.from('exemplo').select('*', { count: 'exact', head: true }); console.log({ count, error });"
   ```
   Tem que imprimir `error: null`.
-- Se o usuário ainda não tem projeto no Supabase, registre isso como pendência no relatório e siga com o resto.
+- As chaves do Supabase são pedidas no passo 0 do `INTEGRATION-ALL.md`, antes de editar. Sem elas a integração não começa; com elas, vai até o fim.
