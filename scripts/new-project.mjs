@@ -10,6 +10,7 @@
  * Só usa a biblioteca padrão do Node (>= 20).
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -446,10 +447,32 @@ export function generate(options) {
 // Linha de comando
 // ---------------------------------------------------------------------------
 
-/** Pasta do projeto: <dir>/<slug>. Sem dir, usa meus-projetos/ do catálogo. dir relativo parte de baseDir. */
-export function resolveDest(name, dir, baseDir, catalog = CATALOG) {
-  const parent = dir ? path.resolve(baseDir, dir) : path.join(catalog, "meus-projetos");
-  return path.join(parent, slugify(name));
+/** Tira espaços e aspas das pontas ("C:\pasta" colado do Explorer vira C:\pasta). */
+export const unquote = (value) => String(value ?? "").trim().replace(/^["']+|["']+$/g, "").trim();
+
+/**
+ * Pasta do projeto: <dir>/<slug>. dir é um caminho completo da máquina (C:\Users\voce\Desktop, /home/voce, ~/projetos).
+ * Vazio: meus-projetos/ do catálogo. Caminho relativo é recusado, para nunca criar dentro do catálogo por engano.
+ */
+export function resolveDest(name, dir, catalog = CATALOG) {
+  let parent = unquote(dir);
+  if (!parent) return path.join(catalog, "meus-projetos", slugify(name));
+  if (parent === "~" || /^~[\\/]/.test(parent)) parent = path.join(os.homedir(), parent.slice(1));
+  if (!path.isAbsolute(parent)) {
+    throw new Error(`Use o caminho completo da pasta (ex.: C:\\Users\\voce\\Desktop). Recebi "${parent}".`);
+  }
+  return path.join(path.resolve(parent), slugify(name));
+}
+
+/** Confere o destino na hora: a pasta escolhida existe e a do projeto não tem arquivos. Devolve a mensagem de sucesso. */
+export function checkDest(dest) {
+  const parent = path.dirname(dest);
+  if (!fs.existsSync(parent)) throw new Error(`✖ A pasta não existe: ${parent}. Confira o caminho.`);
+  if (!fs.statSync(parent).isDirectory()) throw new Error(`✖ O caminho não é uma pasta: ${parent}.`);
+  if (fs.existsSync(dest) && fs.readdirSync(dest).length) {
+    throw new Error(`✖ Já existe ${dest} com arquivos. Escolha outra pasta ou outro nome de projeto.`);
+  }
+  return `✔ Pasta encontrada: ${parent}\n   O projeto será criado em: ${dest}`;
 }
 
 export function parseArgs(argv) {
@@ -491,12 +514,21 @@ async function main() {
 
   try {
     if (interactive) console.log("\n=== Novo projeto a partir do catálogo ===\n");
-    let name = args.name;
-    while (!name || !slugify(name)) name = await ask("1. Nome do projeto (ex.: Black Ember): ");
+    let name = unquote(args.name);
+    while (!slugify(name)) name = unquote(await ask("1. Nome do projeto (ex.: Black Ember): "));
 
-    const baseDir = path.resolve(process.env.INIT_CWD ?? process.cwd());
-    const dir = args.dir ?? (interactive ? await ask("2. Diretório onde criar (Enter = meus-projetos/ do catálogo): ") : "");
-    const dest = resolveDest(name, dir, baseDir);
+    let dest;
+    for (;;) {
+      const dir = args.dir ?? (interactive ? await ask("2. Caminho completo da pasta onde criar (ex.: C:\\Users\\voce\\Desktop; Enter = meus-projetos/ do catálogo): ") : "");
+      try {
+        dest = resolveDest(name, dir);
+        console.log(`   ${checkDest(dest)}`);
+        break;
+      } catch (err) {
+        if (args.dir !== undefined) throw err;
+        console.log(`   ${err.message}`);
+      }
+    }
 
     const choose = async (type, n) => {
       const list = ofType(type);

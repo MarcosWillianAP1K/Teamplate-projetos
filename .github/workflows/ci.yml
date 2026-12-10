@@ -44,6 +44,8 @@ jobs:
             args: "--frontend react-vite-tailwind-ts --backend node-express-ts-mvc --database supabase --docs no --tests no --ci yes --docker no"
           - nome: "React com CSS por componente + Supabase"
             args: "--frontend react-vite-ts-css --backend node-express-ts-mvc --database supabase --docs no --tests yes --ci yes --docker yes"
+          - nome: "Neon + React com Tailwind"
+            args: "--frontend react-vite-tailwind-ts --backend node-express-ts-mvc --database neon --docs no --tests yes --ci yes --docker yes"
           - nome: "Só frontend"
             args: "--frontend react-vite-tailwind-ts --backend none --database none --docs no --tests yes --ci no --docker yes"
           - nome: "Só docs (projeto, sprints e tasks com GitHub Projects)"

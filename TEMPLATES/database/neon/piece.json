@@ -1,0 +1,17 @@
+{
+  "type": "database",
+  "label": "Neon (PostgreSQL serverless na nuvem)",
+  "target": "Database",
+  "adapters": "adapters",
+  "adapterRequired": ["backend"],
+  "inject": {
+    "BACKEND_ENV": "\n# ==============================================================================\n# BANCO NEON (PostgreSQL serverless)\n# ==============================================================================\n# Connection string POOLED (host com \"-pooler\"): console.neon.tech → Connect → \"Connection pooling\" ligado.\n# Nunca commite a URL real: ela tem a senha do banco.\nDATABASE_URL=postgresql://usuario:senha@ep-exemplo-123456-pooler.us-east-2.aws.neon.tech/neondb?sslmode=verify-full&channel_binding=require\n\n# ==============================================================================\n# AUTENTICAÇÃO JWT PRÓPRIA\n# ==============================================================================\nJWT_SECRET=chave_secreta_jwt_desenvolvimento_trocar_em_producao\nJWT_EXPIRES_IN=7d",
+    "README_URLS": "- **Banco:** painel do Neon (https://console.neon.tech)"
+  },
+  "packageJson": {
+    "Backend": {
+      "dependencies": { "pg": "^8.11.3" },
+      "devDependencies": { "@types/pg": "^8.11.0" }
+    }
+  }
+}

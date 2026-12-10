@@ -13,7 +13,7 @@ npm run new
 O script pergunta, nesta ordem:
 
 1. **Nome do projeto** (ex.: `Black Ember`). Vai para títulos, `package.json`, containers e nome do banco.
-2. **Diretório onde criar.** Enter = `meus-projetos/` dentro do catálogo. O script sempre cria uma pasta com o nome do projeto em kebab-case (`black-ember/`).
+2. **Caminho completo da pasta onde criar** (ex.: `C:UsersoceDesktop`; pode colar com aspas). O script confere na hora se a pasta existe. Enter = `meus-projetos/` dentro do catálogo. O script sempre cria uma pasta com o nome do projeto em kebab-case (`black-ember/`).
 3. **Frontend**, 4. **Backend**, 5. **Banco**: escolha pelo número, ou `0` para nenhum.
 6. **Docs do projeto?** s/n — o "brain": visão geral, requisitos, diagramas, arquitetura, evolução e testes, com site MkDocs.
 7. **Docs de sprints?** s/n — hub de sprints e template de planejamento e relatório.
@@ -40,7 +40,7 @@ npm run new -- --name "Black Ember" --dir meus-projetos \
   --tests yes --ci yes --docker yes
 ```
 
-Use `none` para pular uma camada. `--docs yes|no` liga ou desliga as três peças de docs de uma vez; `--board` é `github` (padrão) ou `jira`. `--dir` relativo parte da pasta onde você rodou o comando.
+Use `none` para pular uma camada. `--docs yes|no` liga ou desliga as três peças de docs de uma vez; `--board` é `github` (padrão) ou `jira`. `--dir` precisa ser um caminho completo (ex.: `C:UsersoceDesktop` ou `~/projetos`).
 
 ### Sem o script (modo manual)
 
@@ -55,6 +55,7 @@ Copie as pastas das peças de `TEMPLATES/` para o seu projeto (`Frontend/`, `Bac
 | Backend | `node-express-ts-mvc` | Node.js + Express + TypeScript (Clean MVC) + Swagger |
 | Banco | `postgres-docker` | PostgreSQL 16 em Docker + Adminer |
 | Banco | `supabase` | Supabase (Postgres na nuvem, RLS) |
+| Banco | `neon` | Neon (PostgreSQL serverless na nuvem, driver `pg`) |
 | Docs | `docs-projeto` | O "brain" do projeto (visão geral, requisitos, diagramas, contratos, evolução, qualidade) + MkDocs |
 | Docs | `docs-sprints` | Hub de sprints, template de sprint e exemplo |
 | Docs | `docs-tasks` | Padrão de cards e categorias, com board GitHub Projects ou Jira |

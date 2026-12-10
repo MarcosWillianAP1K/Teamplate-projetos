@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { CATALOG, demoteHeadings, generate, listPieces, processMarkers, resolveDest, slugify } from "./new-project.mjs";
+import { CATALOG, checkDest, demoteHeadings, generate, listPieces, processMarkers, resolveDest, slugify } from "./new-project.mjs";
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "catalogo-"));
 const ALL = { frontend: "react-vite-tailwind-ts", backend: "node-express-ts-mvc", docs: ["docs-projeto", "docs-sprints", "docs-tasks"], tests: true, ci: true, docker: true };
@@ -23,8 +23,25 @@ function gen(options) {
 test("slugify e pasta de destino", () => {
   assert.equal(slugify("  Black Ember! "), "black-ember");
   assert.equal(slugify("Ação São João"), "acao-sao-joao");
-  assert.equal(resolveDest("Black Ember", "", "/qualquer"), path.join(CATALOG, "meus-projetos", "black-ember"));
-  assert.equal(resolveDest("Black Ember", "../apps", path.resolve("/base/x")), path.resolve("/base/apps/black-ember"));
+  assert.equal(resolveDest("Black Ember", ""), path.join(CATALOG, "meus-projetos", "black-ember"));
+  const desktop = path.join(os.homedir(), "Desktop");
+  assert.equal(resolveDest("Black Ember", desktop), path.join(desktop, "black-ember"));
+  assert.equal(resolveDest("Black Ember", `"${desktop}"`), path.join(desktop, "black-ember"), "aspas de quem colou o caminho");
+  assert.equal(resolveDest("Black Ember", ` '${desktop}' `), path.join(desktop, "black-ember"));
+  assert.equal(resolveDest("Black Ember", "~/Desktop"), path.join(os.homedir(), "Desktop", "black-ember"));
+  assert.throws(() => resolveDest("Black Ember", "../apps"), /caminho completo/);
+  assert.throws(() => resolveDest("Black Ember", "Desktop"), /caminho completo/);
+});
+
+test("checkDest: diz se a pasta existe e recusa projeto já com arquivos", () => {
+  const parent = tmp();
+  assert.match(checkDest(path.join(parent, "novo")), /✔ Pasta encontrada/);
+  assert.throws(() => checkDest(path.join(parent, "nao-existe", "novo")), /A pasta não existe/);
+  fs.writeFileSync(path.join(parent, "arquivo.txt"), "x");
+  assert.throws(() => checkDest(path.join(parent, "arquivo.txt", "novo")), /não é uma pasta/);
+  fs.mkdirSync(path.join(parent, "cheio"));
+  fs.writeFileSync(path.join(parent, "cheio", "a.txt"), "x");
+  assert.throws(() => checkDest(path.join(parent, "cheio")), /Já existe/);
 });
 
 test("marcadores: @if aninhado, negação, @inject com indentação e erros", () => {
@@ -170,4 +187,14 @@ test("frontend sem Tailwind: um .css ao lado de cada .tsx que desenha, sem depen
   }
   assert.ok(p.exists("Frontend/src/core/supabase/supabase.client.ts"));
   assert.ok(p.read("AGENTS.md").includes("um `.css` por `.tsx`"));
+});
+
+test("Neon: client com getPool no backend, pg instalado, sem container de banco", () => {
+  const p = gen({ ...ALL, database: "neon" });
+  assert.ok(p.exists("Backend/core/database/neon.client.ts"));
+  assert.ok(JSON.parse(p.read("Backend/package.json")).dependencies.pg);
+  assert.ok(p.read("Backend/.env.example").includes("-pooler"));
+  assert.ok(p.exists("Database/database.sql") && p.exists("Database/.env.example") && !p.exists("Database/Dockerfile"));
+  assert.ok(!p.read("docker-compose.yml").includes("postgres"));
+  assert.ok(p.read("AGENTS.md").includes("Arquitetura do Banco (Neon)"));
 });
