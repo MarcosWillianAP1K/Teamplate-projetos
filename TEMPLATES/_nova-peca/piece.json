@@ -1,0 +1,32 @@
+{
+  "type": "backend",
+  "label": "Nome legível da stack (aparece no menu do npm run new)",
+  "lang": "node",
+  "target": "Backend",
+  "tasks": {
+    "install": "npm --prefix Backend install",
+    "dev": "npm --prefix Backend run dev",
+    "build": "npm --prefix Backend run build",
+    "typecheck": "npm --prefix Backend run typecheck"
+  },
+  "rootScripts": {},
+  "inject": {
+    "README_URLS": "- **Minha stack:** http://localhost:0000"
+  },
+  "packageJson": {},
+  "dockerFiles": ["Dockerfile", ".dockerignore"],
+  "testFiles": [],
+  "exclude": [],
+  "adapters": "adapters",
+  "adapterRequired": [],
+  "docker": { "services": "docker/services.yml", "override": "docker/override.yml" },
+  "ci": "ci.job.yml",
+  "when": {
+    "tests": {
+      "tasks": { "test": "npm --prefix Backend test" }
+    },
+    "docker": {
+      "rootScripts": {}
+    }
+  }
+}

@@ -1,62 +1,98 @@
-# Catálogo de Starter Templates para Projetos
+# Catálogo de Templates de Projetos
 
-> **Intuito deste Repositório:**  
-> Este repositório funciona como uma **galeria central de Starter Templates completos, desacoplados e prontos para uso**.  
-> O objetivo principal é **eliminar o tempo perdido configurando novos projetos do zero**: em vez de reconfigurar TypeScript, Docker, Vite, Tailwind CSS, linters, routers, stores, estruturas de banco e padrões de cards de tarefas, você simplesmente **copia a pasta do template desejado**, renomeia para o nome do seu projeto e começa a programar imediatamente ou sobe o ambiente completo no Docker com um único comando.
+Monte um projeto novo escolhendo as peças: frontend, backend, banco, docs, testes, CI e Docker.
 
----
+## Criar um projeto novo
 
-## 🎯 Como Usar este Repositório
+**Pré-requisito:** Node.js 20 ou mais novo (recomendado 22).
 
-1. **Escolha o template** que atende às tecnologias e necessidades do seu projeto.
-2. **Copie a pasta inteira do template** para o seu diretório de trabalho:
-   ```bash
-   cp -r "React vite tailwind typescript, typescript restFul, postgreeSQL, Clean MVC Feature-Driven, docker" "../meu-novo-projeto"
-   ```
-3. **Renomeie a pasta copiada** para o nome real da sua aplicação.
-4. Abra o `README.md` que está dentro do projeto copiado e siga o passo a passo de execução.
-5. *(Opcional)* Se o seu projeto precisa de governança com Sprints e GitHub Projects, copie também a estrutura do **Template de Board de Tasks e Documentação**!
+```bash
+npm run new
+```
 
----
+O script pergunta, nesta ordem:
 
-## 🏷️ Padrão de Nomenclatura das Pastas
+1. **Nome do projeto** (ex.: `Black Ember`). Vai para títulos, `package.json`, containers e nome do banco.
+2. **Diretório onde criar.** Enter = `meus-projetos/` dentro do catálogo. O script sempre cria uma pasta com o nome do projeto em kebab-case (`black-ember/`).
+3. **Frontend**, 4. **Backend**, 5. **Banco**: escolha pelo número, ou `0` para nenhum.
+6. **Docs do projeto?** s/n — o "brain": visão geral, requisitos, diagramas, arquitetura, evolução e testes, com site MkDocs.
+7. **Docs de sprints?** s/n — hub de sprints e template de planejamento e relatório.
+8. **Docs de tasks?** s/n — padrão de cards (8 campos), categorias (área e tipo) e, em seguida, **qual board**: GitHub Projects (templates de issue + guia) ou Jira (guia de issue types e components).
+9. **Testes automatizados?** s/n
+10. **CI/CD do GitHub Actions?** s/n
+11. **Docker?** s/n. Com "não", nenhum arquivo de Docker é gerado.
+12. **Resumo e confirmação.** Nada é escrito antes do "s".
 
-Para manter tudo previsível e facilitar a localização do template certo, as pastas de código seguem estritamente a convenção:
+### Depois de gerar
 
-$$\text{[Tecnologias do Frontend]}, \text{[Tecnologias do Backend]}, \text{[Banco de Dados]}, \text{[Arquitetura]}, \text{[Extras]}$$
+Abra a pasta do projeto e peça para a sua IA:
 
----
+> Leia e execute o `INTEGRATION-ALL.md`.
 
-## 📦 Templates Disponíveis no Catálogo
+A IA instala as dependências, cria os `.env`, liga as peças, testa cada stack (local e com Docker), apaga os arquivos de integração e, por fim, pergunta se você já tem documentação ou uma ideia do projeto.
 
-### 1. [`React vite tailwind typescript, typescript restFul, postgreeSQL, Clean MVC Feature-Driven, docker`](./React%20vite%20tailwind%20typescript,%20typescript%20restFul,%20postgreeSQL,%20Clean%20MVC%20Feature-Driven,%20docker)
-* **Frontend:** React 19 + Vite 7 + Tailwind CSS v4 (`@theme inline`) + Zustand 5 + TypeScript + HttpClient resiliente.
-* **Backend:** Node.js + Express + Socket.IO + TypeScript + **Clean MVC + Fat Service** (`Controller -> Service -> Model`) + Swagger UI (`/api/docs`) + Helmet + Rate Limiter + Driver nativo `pg` + Autenticação JWT Própria.
-* **Banco de Dados (100% isolado na pasta `Database/`):**
-  * PostgreSQL 16 Alpine em container Docker.
-  * Execução automática de tabelas (`database.sql`) e seeds de teste (`seeds/01_seed_exemplo.sql`).
-  * **Painel Visual Web Adminer em `http://localhost:8080`** para visualizar e editar as tabelas pelo navegador (estilo Supabase Table Editor).
-* **Docker:** `docker compose up --build` sobe Banco + Painel Adminer + Backend + Frontend integrados na mesma rede com hot-reload.
+### Sem perguntas (CI e scripts)
 
----
+```bash
+npm run new -- --name "Black Ember" --dir meus-projetos \
+  --frontend react-vite-tailwind-ts --backend node-express-ts-mvc --database postgres-docker \
+  --docs-projeto yes --docs-sprints yes --docs-tasks yes --board jira \
+  --tests yes --ci yes --docker yes
+```
 
-### 2. [`React vite tailwind typescript, typescript restFul, supabase, Clean MVC Feature-Driven, docker`](./React%20vite%20tailwind%20typescript,%20typescript%20restFul,%20supabase,%20Clean%20MVC%20Feature-Driven,%20docker)
-* **Frontend:** React 19 + Vite 7 + Tailwind CSS v4 + Zustand 5 + TypeScript + Suporte opcional ao cliente Supabase.
-* **Backend:** Node.js + Express + Socket.IO + TypeScript + **Clean MVC + Fat Service** + Swagger UI + Cliente oficial `@supabase/supabase-js` + Middleware de autenticação Supabase Auth.
-* **Banco de Dados (pasta `Database/`):** Scripts SQL idempotentes prontos para colar e executar no *SQL Editor* do Supabase Cloud (`database.sql`, `migrations/` e `seeds/`), integrados com `auth.users`, UUID e Row Level Security (RLS).
-* **Docker:** `docker compose up --build` disponível para subir Backend + Frontend containerizados apontando para o Supabase.
+Use `none` para pular uma camada. `--docs yes|no` liga ou desliga as três peças de docs de uma vez; `--board` é `github` (padrão) ou `jira`. `--dir` relativo parte da pasta onde você rodou o comando.
 
----
+### Sem o script (modo manual)
 
-### 3. [`Template Board de Tasks, Gestao de Sprints, Documentacao Docs, AGENTS.md`](./Template%20Board%20de%20Tasks,%20Gestao%20de%20Sprints,%20Documentacao%20Docs,%20AGENTS.md)
-* **Governança de Tarefas (Kanban & GitHub Projects):**
-  * Baseado diretamente na metodologia de engenharia de software do projeto **InTEA**.
-  * **Template Obrigatório de 8 Campos para Cards:** Tipo, Responsável, Fronteira de Arquivos, Ordem de Execução/Dependência, Requisitos, Referência Documentação, Descrição Técnica e Critérios de Aceite desmarcados (`[ ]`).
-  * **Tipagem Canônica:** `Área: [Título] (Tipo: [Tipo])` com prefixos `Back:`, `BD:`, `BD/Back:`, `Front:`, `Docs:` e tipos `Feature`, `Validação`, `Docs`, `Fix`.
-  * **Protocolo Anti-Conflito e Algoritmo de Sequenciamento:** Elimina bloqueios mútuos (Dependência Vertical Banco -> Back -> Front; Dependência Horizontal Componentes -> Página).
-* **Documentação Modular e MkDocs (`docs/`):**
-  * `DocsSprints/`: Hub de sprints (`visao_geral.md`), arquivos de tasks isolados (`task_sprint_exemplo.md`) e relatórios acadêmicos (`sprint-exemplo.md`).
-  * `DocsProjeto/`: Estrutura modular para requisitos (RF, RNF, RN) e diagramas Mermaid.
-  * `architecture.md`: Manual mestre de arquitetura.
-  * `roteiro-testes.md`: Quality Gate e casos de teste manuais.
-  * `mkdocs.yml`: Site estático navegável gerado com MkDocs Material.
+Copie as pastas das peças de `TEMPLATES/` para o seu projeto (`Frontend/`, `Backend/`, `Database/`), copie `TEMPLATES/INTEGRATION-ALL.md` para a raiz e peça para a IA executá-lo. Os marcadores `@inject`/`@if` e os tokens `__PROJECT_NAME__` ficam para ela resolver.
+
+## Peças disponíveis
+
+| Camada | Peça | O que é |
+|---|---|---|
+| Frontend | `react-vite-tailwind-ts` | React 19 + Vite + Tailwind CSS v4 + TypeScript (Feature-Driven) |
+| Frontend | `react-vite-ts-css` | React 19 + Vite + TypeScript (Feature-Driven), sem Tailwind: um `.css` de mesmo nome ao lado de cada `.tsx` que desenha na tela |
+| Backend | `node-express-ts-mvc` | Node.js + Express + TypeScript (Clean MVC) + Swagger |
+| Banco | `postgres-docker` | PostgreSQL 16 em Docker + Adminer |
+| Banco | `supabase` | Supabase (Postgres na nuvem, RLS) |
+| Docs | `docs-projeto` | O "brain" do projeto (visão geral, requisitos, diagramas, contratos, evolução, qualidade) + MkDocs |
+| Docs | `docs-sprints` | Hub de sprints, template de sprint e exemplo |
+| Docs | `docs-tasks` | Padrão de cards e categorias, com board GitHub Projects ou Jira |
+
+## Adicionar uma stack nova
+
+1. Copie `TEMPLATES/_nova-peca/` para a camada certa (ex.: `TEMPLATES/backend/python-fastapi/`).
+2. Preencha `piece.json`, `AGENTS.md`, `INTEGRATION.md` e ponha o código da stack.
+3. Rode `npm run new` com a peça, com e sem Docker e testes, e `npm run test:script`.
+4. Acrescente a combinação na matriz do `.github/workflows/ci.yml` e a peça na tabela acima.
+
+O guia completo (formato do `piece.json`, marcadores, adapters e quando mexer no script) está no [AGENTS.md](AGENTS.md).
+
+## Estrutura do catálogo
+
+```text
+.
+├── TEMPLATES/                 # Tudo que vira projeto gerado
+│   ├── base/                  # Sempre copiado: .gitignore, README, .github, partes do AGENTS.md, compose, CI
+│   ├── frontend/<peça>/
+│   ├── backend/<peça>/
+│   ├── database/<peça>/       # Com adapters/ (client do banco para cada linguagem)
+│   ├── docs/<peça>/           # Docs: projeto, sprints e tasks (cada uma opcional)
+│   ├── extras/                # Para peças extras futuras (vazia por enquanto)
+│   ├── _nova-peca/            # Esqueleto para criar peças novas (ignorado pelo script)
+│   └── INTEGRATION-ALL.md     # Guia de integração copiado para cada projeto
+├── scripts/
+│   ├── new-project.mjs        # O gerador (npm run new), só Node, sem dependências
+│   └── new-project.test.mjs   # Testes do gerador (npm run test:script)
+├── meus-projetos/             # Destino padrão dos projetos gerados (ignorado pelo git)
+├── .github/workflows/ci.yml   # Testa o gerador e valida combinações de peças
+├── AGENTS.md                  # Regras do catálogo e guia de peças novas
+└── CLAUDE.md                  # Aponta para o AGENTS.md
+```
+
+## Comandos do catálogo
+
+| Comando | O que faz |
+|---|---|
+| `npm run new` | Gera um projeto |
+| `npm run test:script` | Testa o gerador |

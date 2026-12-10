@@ -1,0 +1,19 @@
+{
+  "type": "docs",
+  "label": "Tasks",
+  "description": "Docs de tasks: padrão de cards (8 campos), categorias (área e tipo) e board GitHub Projects ou Jira",
+  "question": "Docs de tasks (padrão de cards, categorias e board)?",
+  "order": 3,
+  "target": ".",
+  "exclude": ["README.md"],
+  "choice": {
+    "name": "board",
+    "question": "Board das tasks",
+    "options": { "github": "GitHub Projects", "jira": "Jira" },
+    "default": "github"
+  },
+  "onlyIf": {
+    "board-github": [".github/ISSUE_TEMPLATE", "docs/DocsTasks/github-projects.md"],
+    "board-jira": ["docs/DocsTasks/jira.md"]
+  }
+}

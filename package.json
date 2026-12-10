@@ -1,12 +1,14 @@
 {
   "name": "templates-catalog",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Catálogo de Templates Fullstack para Início Rápido de Projetos",
+  "type": "module",
+  "description": "Catálogo de peças (frontend, backend, banco, docs) e gerador de projetos: npm run new",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "typecheck:docker-pg": "npm --prefix \"React vite tailwind typescript, typescript restFul, postgreeSQL, Clean MVC Feature-Driven, docker\" run typecheck",
-    "test:docker-pg": "npm --prefix \"React vite tailwind typescript, typescript restFul, postgreeSQL, Clean MVC Feature-Driven, docker\" run test",
-    "typecheck:supabase": "npm --prefix \"React vite tailwind typescript, typescript restFul, supabase, Clean MVC Feature-Driven, docker\" run typecheck",
-    "test:supabase": "npm --prefix \"React vite tailwind typescript, typescript restFul, supabase, Clean MVC Feature-Driven, docker\" run test"
+    "new": "node scripts/new-project.mjs",
+    "test:script": "node --test scripts/new-project.test.mjs"
   }
 }

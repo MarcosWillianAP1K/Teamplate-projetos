@@ -1,0 +1,8 @@
+{
+  "name": "__PROJECT_SLUG__",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "__PROJECT_NAME__",
+  "scripts": {}
+}

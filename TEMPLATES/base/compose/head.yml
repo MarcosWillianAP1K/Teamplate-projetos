@@ -1,0 +1,11 @@
+# =============================================================================
+# docker-compose.yml — __PROJECT_NAME__
+#
+# Cada camada tem o próprio Dockerfile e .env, dentro da sua pasta.
+#   Subir tudo (com hot-reload do override):  docker compose up --build
+#   Parar:                                      docker compose down
+#   Parar e apagar volumes (zera o banco):      docker compose down -v
+# =============================================================================
+
+services:
+

@@ -1,0 +1,15 @@
+  # ---------------------------------------------------------------------------
+  # Docker: valida o compose e constrói as imagens
+  # ---------------------------------------------------------------------------
+  docker:
+    name: "Docker"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Criar os .env a partir dos .env.example
+        run: |
+          for f in */.env.example; do cp "$f" "${f%.example}"; done
+      - name: Validar o docker-compose
+        run: docker compose config --quiet
+      - name: Construir as imagens
+        run: docker compose build

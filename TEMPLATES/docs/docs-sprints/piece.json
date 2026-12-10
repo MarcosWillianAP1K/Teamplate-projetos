@@ -1,0 +1,9 @@
+{
+  "type": "docs",
+  "label": "Sprints",
+  "description": "Docs de sprints: hub, template de sprint (planejamento + relatório) e exemplo",
+  "question": "Docs de sprints (hub de sprints e template de planejamento e relatório)?",
+  "order": 2,
+  "target": ".",
+  "exclude": ["README.md"]
+}

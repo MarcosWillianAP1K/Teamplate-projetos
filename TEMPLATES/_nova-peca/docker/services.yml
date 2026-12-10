@@ -1,0 +1,12 @@
+  # Serviço(s) desta peça no docker-compose.yml (2 espaços de indentação: dentro de "services:")
+  minha-camada:
+    build:
+      context: ./<Pasta>
+      dockerfile: Dockerfile
+    container_name: __PROJECT_SLUG__-minha-camada
+    restart: unless-stopped
+    env_file:
+      - path: ./<Pasta>/.env
+        required: false
+    networks:
+      - app-network

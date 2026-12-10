@@ -1,0 +1,53 @@
+site_name: __PROJECT_NAME__ — Documentação
+site_description: Arquitetura, requisitos e evolução do __PROJECT_NAME__
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Mudar para modo escuro
+    - scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Mudar para modo claro
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+  - Início: README.md
+  - Arquitetura: architecture.md
+  - Projeto:
+      - Mapa do projeto: DocsProjeto/README.md
+      - 01. Visão geral: DocsProjeto/01-visao-geral/README.md
+      - 02. Requisitos: DocsProjeto/02-engenharia-requisitos/README.md
+      - 03. Diagramas: DocsProjeto/03-diagramas-arquiteturais/README.md
+      - 04. Arquitetura e contratos: DocsProjeto/04-arquitetura-e-contratos/README.md
+      - 05. Evolução e decisões: DocsProjeto/05-sprints-e-evolucao/README.md
+      - 06. Qualidade e testes: DocsProjeto/06-qualidade-e-testes/README.md
+      - Roteiro de testes: DocsProjeto/06-qualidade-e-testes/roteiro-testes.md
+  # @if docs-sprints
+  - Sprints:
+      - Visão geral: DocsSprints/visao_geral.md
+      - Template de sprint: DocsSprints/template-sprint.md
+      - Sprint de exemplo: DocsSprints/sprints/sprint-exemplo.md
+  # @endif
+  # @if docs-tasks
+  - Tasks:
+      - Padrão de tasks: DocsTasks/README.md
+      - Template de card: DocsTasks/template-card.md
+      - Cards de exemplo: DocsTasks/exemplo-cards.md
+      # @if board-github
+      - GitHub Projects: DocsTasks/github-projects.md
+      # @endif
+      # @if board-jira
+      - Jira: DocsTasks/jira.md
+      # @endif
+  # @endif

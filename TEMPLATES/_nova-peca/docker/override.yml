@@ -1,0 +1,4 @@
+  # Ajustes de desenvolvimento (hot-reload) no docker-compose.override.yml
+  minha-camada:
+    volumes:
+      - ./<Pasta>:/app

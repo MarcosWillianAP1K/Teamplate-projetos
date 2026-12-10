@@ -1,0 +1,17 @@
+  # ---------------------------------------------------------------------------
+  # <Camada>: checagem, testes e build (2 espaços de indentação: é um job dentro de "jobs:")
+  # ---------------------------------------------------------------------------
+  minha-camada:
+    name: "<Camada>"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./<Pasta>
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar
+        run: echo "comando de instalação"
+      # @if tests
+      - name: Testes
+        run: echo "comando de teste"
+      # @endif

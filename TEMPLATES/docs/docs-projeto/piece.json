@@ -1,0 +1,18 @@
+{
+  "type": "docs",
+  "label": "Projeto",
+  "description": "Docs do projeto (brain: visão geral, requisitos, diagramas, arquitetura, evolução, qualidade) + site MkDocs",
+  "question": "Docs do projeto (brain: visão geral, requisitos, diagramas, arquitetura e testes, com site MkDocs)?",
+  "order": 1,
+  "target": ".",
+  "exclude": ["README.md"],
+  "ci": "ci.job.yml",
+  "rootScripts": {
+    "docs:extract": "node scripts/generate-docstrings-doc.js",
+    "docs:build": "node scripts/generate-docstrings-doc.js && mkdocs build",
+    "docs:serve": "node scripts/generate-docstrings-doc.js && mkdocs serve"
+  },
+  "inject": {
+    "README_URLS": "- **Docs (MkDocs):** http://127.0.0.1:8000 com `npm run docs:serve`"
+  }
+}

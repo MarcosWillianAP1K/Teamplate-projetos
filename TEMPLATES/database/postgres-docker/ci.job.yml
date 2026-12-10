@@ -1,0 +1,31 @@
+  # @if tests
+  # ---------------------------------------------------------------------------
+  # Banco: aplica database.sql + seeds num Postgres limpo (smoke test)
+  # ---------------------------------------------------------------------------
+  database:
+    name: "Banco (smoke test)"
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: __PROJECT_SNAKE___db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar schema e seeds
+        run: |
+          psql -h localhost -U postgres -d __PROJECT_SNAKE___db -v ON_ERROR_STOP=1 -f Database/database.sql
+          psql -h localhost -U postgres -d __PROJECT_SNAKE___db -v ON_ERROR_STOP=1 -f Database/seeds/01_seed_exemplo.sql
+          psql -h localhost -U postgres -d __PROJECT_SNAKE___db -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM public.exemplo;"
+  # @endif

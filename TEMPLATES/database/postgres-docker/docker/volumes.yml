@@ -1,0 +1,2 @@
+  postgres_data:
+    name: __PROJECT_SLUG__-postgres-data

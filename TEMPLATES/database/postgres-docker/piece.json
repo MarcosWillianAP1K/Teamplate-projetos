@@ -1,0 +1,52 @@
+{
+  "type": "database",
+  "label": "PostgreSQL 16 (Docker) + Adminer",
+  "target": "Database",
+  "adapters": "adapters",
+  "adapterRequired": [
+    "backend"
+  ],
+  "inject": {
+    "BACKEND_ENV": "\n# ==============================================================================\n# BANCO DE DADOS POSTGRESQL (Docker / VPS)\n# ==============================================================================\n# Host local é 'localhost'; entre containers docker compose é 'postgres'.\nDB_HOST=localhost\nDB_PORT=5432\nDB_USER=postgres\nDB_PASSWORD=postgres\nDB_NAME=__PROJECT_SNAKE___db\nDB_SSL=false\nDATABASE_URL=postgresql://postgres:postgres@localhost:5432/__PROJECT_SNAKE___db\n\n# ==============================================================================\n# AUTENTICAÇÃO JWT PRÓPRIA\n# ==============================================================================\nJWT_SECRET=chave_secreta_jwt_desenvolvimento_trocar_na_vps\nJWT_EXPIRES_IN=7d",
+    "COMPOSE_BACKEND_ENV": "DATABASE_URL: postgresql://postgres:postgres@postgres:5432/__PROJECT_SNAKE___db\nDB_HOST: postgres\nDB_PORT: 5432\nDB_USER: postgres\nDB_PASSWORD: postgres\nDB_NAME: __PROJECT_SNAKE___db",
+    "COMPOSE_BACKEND_DEPENDS_ON": "depends_on:\n  postgres:\n    condition: service_healthy"
+  },
+  "packageJson": {
+    "Backend": {
+      "dependencies": {
+        "pg": "^8.11.3"
+      },
+      "devDependencies": {
+        "@types/pg": "^8.11.0"
+      }
+    }
+  },
+  "dockerFiles": [
+    "Dockerfile",
+    "docker-compose.yml",
+    "package.json"
+  ],
+  "docker": {
+    "services": "docker/services.yml",
+    "volumes": "docker/volumes.yml"
+  },
+  "ci": "ci.job.yml",
+  "when": {
+    "docker": {
+      "inject": {
+        "README_URLS": "- **Adminer (painel do banco):** http://localhost:8080"
+      },
+      "rootScripts": {
+        "db:up": "docker compose -f Database/docker-compose.yml up -d --build",
+        "db:down": "docker compose -f Database/docker-compose.yml down",
+        "db:reset": "docker compose -f Database/docker-compose.yml down -v && docker compose -f Database/docker-compose.yml up -d --build",
+        "db:logs": "docker compose -f Database/docker-compose.yml logs -f postgres"
+      }
+    },
+    "tests+docker": {
+      "rootScripts": {
+        "test:database": "docker compose -f Database/docker-compose.yml up -d --build --wait && docker compose -f Database/docker-compose.yml exec -T postgres psql -U postgres -d __PROJECT_SNAKE___db -v ON_ERROR_STOP=1 -c \"SELECT count(*) FROM public.exemplo;\""
+      }
+    }
+  }
+}

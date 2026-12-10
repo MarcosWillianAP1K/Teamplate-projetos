@@ -1,5 +1,5 @@
 # =============================================================================
-# .gitignore — InTEA
+# .gitignore — Catálogo de templates
 # =============================================================================
 
 # Variáveis de ambiente (NUNCA commitar)
@@ -37,7 +37,6 @@ desktop.ini
 *.swo
 *.suo
 
-docs/figma
 
 # Docker
 .docker/
@@ -54,3 +53,7 @@ docs/figma
 site/
 docs_site/
 .venv/
+
+# Projetos gerados pelo npm run new (cada um vira um repositório próprio)
+meus-projetos/*
+!meus-projetos/.gitkeep

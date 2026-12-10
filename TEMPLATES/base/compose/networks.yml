@@ -1,0 +1,4 @@
+networks:
+  app-network:
+    driver: bridge
+    name: __PROJECT_SLUG__-network

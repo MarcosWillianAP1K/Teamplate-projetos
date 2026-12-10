@@ -1,0 +1,42 @@
+  # ---------------------------------------------------------------------------
+  # Banco PostgreSQL 16 (construído a partir de ./Database)
+  # ---------------------------------------------------------------------------
+  postgres:
+    build:
+      context: ./Database
+      dockerfile: Dockerfile
+    container_name: __PROJECT_SLUG__-postgres
+    restart: unless-stopped
+    env_file:
+      - path: ./Database/.env
+        required: false
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-__PROJECT_SNAKE___db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # ---------------------------------------------------------------------------
+  # Painel do banco no navegador (Adminer em http://localhost:8080)
+  # ---------------------------------------------------------------------------
+  adminer:
+    image: adminer:latest
+    container_name: __PROJECT_SLUG__-db-painel
+    restart: unless-stopped
+    ports:
+      - "${ADMINER_PORT:-8080}:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+      ADMINER_DESIGN: pepa-linha-dark
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-network

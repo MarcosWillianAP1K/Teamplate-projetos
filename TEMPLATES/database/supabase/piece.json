@@ -1,0 +1,26 @@
+{
+  "type": "database",
+  "label": "Supabase (PostgreSQL gerenciado + RLS)",
+  "target": "Database",
+  "adapters": "adapters",
+  "adapterRequired": [
+    "backend"
+  ],
+  "inject": {
+    "BACKEND_ENV": "\n# ==============================================================================\n# SUPABASE (Cloud / BaaS)\n# ==============================================================================\nSUPABASE_URL=https://seu-projeto.supabase.co\nSUPABASE_ANON_KEY=sua_anon_key_publica_do_supabase\n# ATENÇÃO: a Service Role Key ignora o RLS. NUNCA exponha no Frontend!\nSUPABASE_SERVICE_ROLE_KEY=sua_service_role_key_secreta_do_supabase",
+    "FRONTEND_ENV": "\n# Chaves públicas do Supabase para uso no Frontend\nVITE_SUPABASE_URL=https://seu-projeto.supabase.co\nVITE_SUPABASE_ANON_KEY=sua_anon_key_publica_do_supabase",
+    "FRONTEND_ENV_TYPES": "readonly VITE_SUPABASE_URL?: string;\nreadonly VITE_SUPABASE_ANON_KEY?: string;",
+    "FRONTEND_DOCKER_ARGS": "ARG VITE_SUPABASE_URL\nARG VITE_SUPABASE_ANON_KEY",
+    "FRONTEND_DOCKER_ENV": "ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL\nENV VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY",
+    "COMPOSE_FRONTEND_ARGS": "VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}\nVITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}",
+    "CI_FRONTEND_ENV": "VITE_SUPABASE_URL: https://mock.supabase.co\nVITE_SUPABASE_ANON_KEY: mock-anon-key",
+    "README_URLS": "- **Banco:** painel do Supabase (https://supabase.com/dashboard)"
+  },
+  "packageJson": {
+    "Backend": {
+      "dependencies": {
+        "@supabase/supabase-js": "^2.39.0"
+      }
+    }
+  }
+}

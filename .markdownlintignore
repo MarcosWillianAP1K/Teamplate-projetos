@@ -3,3 +3,5 @@ Frontend/node_modules/
 Backend/node_modules/
 dist/
 .git/
+meus-projetos/
+**/node_modules/

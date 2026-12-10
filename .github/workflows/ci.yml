@@ -1,194 +1,93 @@
 # =============================================================================
-# GitHub Actions CI/CD — Catálogo de Templates de Projetos
-# Validação Automatizada de Tipagem, Testes e Builds de Todos os Templates
+# CI do catálogo de templates
+#   1. Testa o gerador (scripts/new-project.mjs).
+#   2. Gera combinações de peças com o próprio gerador e valida cada projeto gerado.
+# Peça nova? Acrescente uma combinação com ela na matriz "projeto-gerado".
 # =============================================================================
 
 name: Catálogo de Templates CI
 
 on:
   push:
-    branches:
-      - main
-      - develop
+    branches: [main, develop]
   pull_request:
-    branches:
-      - main
-      - develop
+    branches: [main, develop]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # ---------------------------------------------------------------------------
-  # Job 1: Validação do Template 1 (PostgreSQL Docker + Clean MVC)
-  # ---------------------------------------------------------------------------
-  template-postgresql:
-    name: "Template: PostgreSQL + Docker"
+  gerador:
+    name: "Gerador: testes do script"
     runs-on: ubuntu-latest
-    env:
-      TEMPLATE_DIR: "React vite tailwind typescript, typescript restFul, postgreeSQL, Clean MVC Feature-Driven, docker"
-
     steps:
-      - name: Checkout do repositório
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run test:script
 
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+  projeto-gerado:
+    name: "Projeto: ${{ matrix.nome }}"
+    needs: gerador
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: "Postgres + tudo"
+            args: "--frontend react-vite-tailwind-ts --backend node-express-ts-mvc --database postgres-docker --docs yes --tests yes --ci yes --docker yes"
+          - nome: "Supabase + tudo"
+            args: "--frontend react-vite-tailwind-ts --backend node-express-ts-mvc --database supabase --docs yes --tests yes --ci yes --docker yes"
+          - nome: "Supabase sem Docker e sem testes"
+            args: "--frontend react-vite-tailwind-ts --backend node-express-ts-mvc --database supabase --docs no --tests no --ci yes --docker no"
+          - nome: "React com CSS por componente + Supabase"
+            args: "--frontend react-vite-ts-css --backend node-express-ts-mvc --database supabase --docs no --tests yes --ci yes --docker yes"
+          - nome: "Só frontend"
+            args: "--frontend react-vite-tailwind-ts --backend none --database none --docs no --tests yes --ci no --docker yes"
+          - nome: "Só docs (projeto, sprints e tasks com GitHub Projects)"
+            args: "--frontend none --backend none --database none --docs yes --board github --tests no --ci yes --docker no"
+          - nome: "Docs: sprints + tasks com Jira, sem site"
+            args: "--frontend none --backend none --database none --docs-projeto no --docs-sprints yes --docs-tasks yes --board jira --tests no --ci no --docker no"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Backend — Instalar dependências
-        working-directory: ${{ env.TEMPLATE_DIR }}/Backend
+      - name: Gerar o projeto
+        run: node scripts/new-project.mjs --name "CI Projeto" --dir "$RUNNER_TEMP" ${{ matrix.args }}
+
+      - name: Nenhum marcador ou token sobrando
+        working-directory: ${{ runner.temp }}/ci-projeto
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci --prefer-offline --no-audit --no-fund
-          else
-            npm install --prefer-offline --no-audit --no-fund
+          if grep -rn -e "@inject" -e "@if " -e "@endif" -e "__PROJECT_" --exclude=INTEGRATION-ALL.md .; then
+            echo "Sobrou marcador ou token no projeto gerado." && exit 1
           fi
 
-      - name: Backend — Typecheck (TypeScript estrito)
-        working-directory: ${{ env.TEMPLATE_DIR }}/Backend
-        run: npm run typecheck
-
-      - name: Backend — Executar testes (Vitest)
-        working-directory: ${{ env.TEMPLATE_DIR }}/Backend
-        run: npm test
-
-      - name: Backend — Compilar (tsc)
-        working-directory: ${{ env.TEMPLATE_DIR }}/Backend
-        run: npm run build
-
-      - name: Frontend — Instalar dependências
-        working-directory: ${{ env.TEMPLATE_DIR }}/Frontend
+      - name: Instalar, checar tipos, testar e compilar cada camada
+        working-directory: ${{ runner.temp }}/ci-projeto
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci --prefer-offline --no-audit --no-fund
-          else
-            npm install --prefer-offline --no-audit --no-fund
+          for dir in Frontend Backend; do
+            [ -d "$dir" ] || continue
+            echo "::group::$dir"
+            npm --prefix "$dir" install --no-audit --no-fund
+            npm --prefix "$dir" run typecheck
+            if node -e "process.exit(require('./$dir/package.json').scripts.test ? 0 : 1)"; then npm --prefix "$dir" test; fi
+            npm --prefix "$dir" run build
+            echo "::endgroup::"
+          done
+
+      - name: Docs
+        working-directory: ${{ runner.temp }}/ci-projeto
+        run: |
+          if [ -f scripts/generate-docstrings-doc.js ]; then node scripts/generate-docstrings-doc.js; fi
+
+      - name: Validar o docker-compose
+        working-directory: ${{ runner.temp }}/ci-projeto
+        run: |
+          if [ -f docker-compose.yml ]; then
+            for f in */.env.example; do [ -f "$f" ] && cp "$f" "${f%.example}"; done
+            docker compose config --quiet
           fi
-
-      - name: Frontend — Typecheck (TypeScript estrito)
-        working-directory: ${{ env.TEMPLATE_DIR }}/Frontend
-        run: npm run typecheck
-
-      - name: Frontend — Executar testes (Vitest)
-        working-directory: ${{ env.TEMPLATE_DIR }}/Frontend
-        run: npm test
-
-      - name: Frontend — Build de produção (Vite)
-        working-directory: ${{ env.TEMPLATE_DIR }}/Frontend
-        run: npm run build
-        env:
-          VITE_API_URL: /api
-          VITE_USE_MOCK_DATA: false
-
-      - name: Docker — Validar sintaxe do Docker Compose
-        working-directory: ${{ env.TEMPLATE_DIR }}
-        run: |
-          cp -n Database/.env.example Database/.env || true
-          cp -n Backend/.env.example Backend/.env || true
-          cp -n Frontend/.env.example Frontend/.env || true
-          docker compose config
-        env:
-          VITE_API_URL: /api
-          VITE_USE_MOCK_DATA: false
-
-  # ---------------------------------------------------------------------------
-  # Job 2: Validação do Template 2 (Supabase Cloud + Clean MVC)
-  # ---------------------------------------------------------------------------
-  template-supabase:
-    name: "Template: Supabase + Clean MVC"
-    runs-on: ubuntu-latest
-    env:
-      TEMPLATE_DIR: "React vite tailwind typescript, typescript restFul, supabase, Clean MVC Feature-Driven, docker"
-
-    steps:
-      - name: Checkout do repositório
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Backend — Instalar dependências
-        working-directory: ${{ env.TEMPLATE_DIR }}/Backend
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --prefer-offline --no-audit --no-fund
-          else
-            npm install --prefer-offline --no-audit --no-fund
-          fi
-
-      - name: Backend — Typecheck (TypeScript estrito)
-        working-directory: ${{ env.TEMPLATE_DIR }}/Backend
-        run: npm run typecheck
-
-      - name: Backend — Executar testes (Vitest)
-        working-directory: ${{ env.TEMPLATE_DIR }}/Backend
-        run: npm test
-
-      - name: Backend — Compilar (tsc)
-        working-directory: ${{ env.TEMPLATE_DIR }}/Backend
-        run: npm run build
-
-      - name: Frontend — Instalar dependências
-        working-directory: ${{ env.TEMPLATE_DIR }}/Frontend
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --prefer-offline --no-audit --no-fund
-          else
-            npm install --prefer-offline --no-audit --no-fund
-          fi
-
-      - name: Frontend — Typecheck (TypeScript estrito)
-        working-directory: ${{ env.TEMPLATE_DIR }}/Frontend
-        run: npm run typecheck
-
-      - name: Frontend — Executar testes (Vitest)
-        working-directory: ${{ env.TEMPLATE_DIR }}/Frontend
-        run: npm test
-
-      - name: Frontend — Build de produção (Vite)
-        working-directory: ${{ env.TEMPLATE_DIR }}/Frontend
-        run: npm run build
-        env:
-          VITE_API_URL: /api
-          VITE_USE_MOCK_DATA: false
-          VITE_SUPABASE_URL: https://mock.supabase.co
-          VITE_SUPABASE_ANON_KEY: mock-anon-key
-
-      - name: Docker — Validar sintaxe do Docker Compose
-        working-directory: ${{ env.TEMPLATE_DIR }}
-        run: |
-          cp -n Backend/.env.example Backend/.env || true
-          cp -n Frontend/.env.example Frontend/.env || true
-          docker compose config
-        env:
-          VITE_API_URL: /api
-          VITE_USE_MOCK_DATA: false
-          VITE_SUPABASE_URL: https://mock.supabase.co
-          VITE_SUPABASE_ANON_KEY: mock-anon-key
-
-  # ---------------------------------------------------------------------------
-  # Job 3: Validação do Template 3 (Board de Tasks & Documentação)
-  # ---------------------------------------------------------------------------
-  template-docs:
-    name: "Template: Board & Documentação"
-    runs-on: ubuntu-latest
-    env:
-      TEMPLATE_DIR: "Template Board de Tasks, Gestao de Sprints, Documentacao Docs, AGENTS.md"
-
-    steps:
-      - name: Checkout do repositório
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Executar script de extração de docstrings
-        working-directory: ${{ env.TEMPLATE_DIR }}
-        run: node scripts/generate-docstrings-doc.js

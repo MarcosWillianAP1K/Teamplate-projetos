@@ -1,0 +1,13 @@
+  backend:
+    build:
+      target: development
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      CHOKIDAR_USEPOLLING: "true"
+      WATCHPACK_POLLING: "true"
+      # @inject COMPOSE_BACKEND_ENV
+    volumes:
+      - ./Backend:/app
+      - /app/node_modules
+    command: npm run dev
