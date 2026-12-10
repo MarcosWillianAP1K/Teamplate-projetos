@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { CATALOG, checkDest, demoteHeadings, generate, listPieces, processMarkers, resolveDest, slugify } from "./new-project.mjs";
+import { CATALOG, checkDest, demoteHeadings, generate, listPieces, processMarkers, resolveDest, slugify, folderName } from "./new-project.mjs";
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "catalogo-"));
 const ALL = { frontend: "react-vite-tailwind-ts", backend: "node-express-ts-mvc", docs: ["docs-projeto", "docs-sprints", "docs-tasks"], tests: true, ci: true, docker: true };
@@ -23,12 +23,15 @@ function gen(options) {
 test("slugify e pasta de destino", () => {
   assert.equal(slugify("  Black Ember! "), "black-ember");
   assert.equal(slugify("Ação São João"), "acao-sao-joao");
-  assert.equal(resolveDest("Black Ember", ""), path.join(CATALOG, "meus-projetos", "black-ember"));
+  assert.equal(folderName("AcamFit"), "AcamFit");
+  assert.equal(folderName("  Ação  São João. "), "Ação-São-João");
+  assert.equal(folderName('A:b*c?"d'), "Abcd");
+  assert.equal(resolveDest("Black Ember", ""), path.join(CATALOG, "meus-projetos", "Black-Ember"));
   const desktop = path.join(os.homedir(), "Desktop");
-  assert.equal(resolveDest("Black Ember", desktop), path.join(desktop, "black-ember"));
-  assert.equal(resolveDest("Black Ember", `"${desktop}"`), path.join(desktop, "black-ember"), "aspas de quem colou o caminho");
-  assert.equal(resolveDest("Black Ember", ` '${desktop}' `), path.join(desktop, "black-ember"));
-  assert.equal(resolveDest("Black Ember", "~/Desktop"), path.join(os.homedir(), "Desktop", "black-ember"));
+  assert.equal(resolveDest("Black Ember", desktop), path.join(desktop, "Black-Ember"));
+  assert.equal(resolveDest("Black Ember", `"${desktop}"`), path.join(desktop, "Black-Ember"), "aspas de quem colou o caminho");
+  assert.equal(resolveDest("Black Ember", ` '${desktop}' `), path.join(desktop, "Black-Ember"));
+  assert.equal(resolveDest("Black Ember", "~/Desktop"), path.join(os.homedir(), "Desktop", "Black-Ember"));
   assert.throws(() => resolveDest("Black Ember", "../apps"), /caminho completo/);
   assert.throws(() => resolveDest("Black Ember", "Desktop"), /caminho completo/);
 });

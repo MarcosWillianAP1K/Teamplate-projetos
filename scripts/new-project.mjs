@@ -56,6 +56,11 @@ export function slugify(name) {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Nome da pasta do projeto: como o usuário escreveu, com "-" no lugar de espaços e sem os caracteres que o Windows recusa. */
+export function folderName(name) {
+  return name.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, "").replace(/\s+/g, "-").replace(/[.-]+$/, "");
+}
+
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 function deepMerge(target, source) {
@@ -471,17 +476,17 @@ export function generate(options) {
 export const unquote = (value) => String(value ?? "").trim().replace(/^["']+|["']+$/g, "").trim();
 
 /**
- * Pasta do projeto: <dir>/<slug>. dir é um caminho completo da máquina (C:\Users\voce\Desktop, /home/voce, ~/projetos).
+ * Pasta do projeto: <dir>/<folderName>. dir é um caminho completo da máquina (C:\Users\voce\Desktop, /home/voce, ~/projetos).
  * Vazio: meus-projetos/ do catálogo. Caminho relativo é recusado, para nunca criar dentro do catálogo por engano.
  */
 export function resolveDest(name, dir, catalog = CATALOG) {
   let parent = unquote(dir);
-  if (!parent) return path.join(catalog, "meus-projetos", slugify(name));
+  if (!parent) return path.join(catalog, "meus-projetos", folderName(name));
   if (parent === "~" || /^~[\\/]/.test(parent)) parent = path.join(os.homedir(), parent.slice(1));
   if (!path.isAbsolute(parent)) {
     throw new Error(`Use o caminho completo da pasta (ex.: C:\\Users\\voce\\Desktop). Recebi "${parent}".`);
   }
-  return path.join(path.resolve(parent), slugify(name));
+  return path.join(path.resolve(parent), folderName(name));
 }
 
 /** Confere o destino na hora: a pasta escolhida existe e a do projeto não tem arquivos. Devolve a mensagem de sucesso. */

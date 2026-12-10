@@ -86,7 +86,7 @@ Tokens, trocados em todos os arquivos de texto:
 | Token | Exemplo para "Black Ember" |
 |---|---|
 | `__PROJECT_NAME__` | `Black Ember` |
-| `__PROJECT_SLUG__` | `black-ember` (pastas, containers, `name` do package.json) |
+| `__PROJECT_SLUG__` | `black-ember` (containers, `name` do package.json; a pasta do projeto é `Black-Ember`, como o nome foi escrito) |
 | `__PROJECT_SNAKE__` | `black_ember` (banco: `__PROJECT_SNAKE___db` → `black_ember_db`) |
 
 Marcadores `@inject` em uso (procure com `grep -rn "@inject" TEMPLATES`):

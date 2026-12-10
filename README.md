@@ -13,7 +13,7 @@ npm run new
 O script pergunta, nesta ordem:
 
 1. **Nome do projeto** (ex.: `Black Ember`). Vai para títulos, `package.json`, containers e nome do banco.
-2. **Caminho completo da pasta onde criar** (ex.: `C:\Users\voce\Desktop`; pode colar com aspas). O script confere na hora se a pasta existe. Enter = `meus-projetos/` dentro do catálogo. O script sempre cria uma pasta com o nome do projeto em kebab-case (`black-ember/`).
+2. **Caminho completo da pasta onde criar** (ex.: `C:\Users\voce\Desktop`; pode colar com aspas). O script confere na hora se a pasta existe. Enter = `meus-projetos/` dentro do catálogo. O script sempre cria uma pasta com o nome do projeto como você escreveu, com `-` no lugar dos espaços (`Black Ember` → `Black-Ember/`).
 3. **Frontend**, 4. **Backend**, 5. **Banco**: escolha pelo número, ou `0` para nenhum.
 6. **Docs do projeto?** s/n — o "brain": visão geral, requisitos, diagramas, arquitetura, evolução e testes, com site MkDocs.
 7. **Docs de sprints?** s/n — hub de sprints e template de planejamento e relatório.
