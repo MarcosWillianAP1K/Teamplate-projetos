@@ -17,7 +17,7 @@ import { ensureEnvFiles, envValue, secretStatus } from "./lib/env.js";
 import { createPrompt, unquote } from "./lib/prompt.js";
 import { createReport } from "./lib/report.js";
 import { checkRequire } from "./lib/requires.js";
-import { portOpen, run, runLive, start, stop, stopAll, waitHttp } from "./lib/run.js";
+import { portOpen, run, runLive, start, stop, stopAll, waitHttp, waitPortFree } from "./lib/run.js";
 import { applySqlFiles, expandFiles, hostOf, loadPg, withClient } from "./lib/sql.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -274,7 +274,7 @@ async function runSetup(target, args, prompt) {
     if (fs.existsSync(p)) { fs.rmSync(p, { recursive: true, force: true }); removed.push(c); }
   }
   const busy = [];
-  for (const port of servePorts) if (await portOpen(port)) busy.push(port);
+  for (const port of servePorts) if (!(await waitPortFree(port))) busy.push(port);
   report.add("Limpeza", "Arquivos de build", "ok", removed.length ? `apagados: ${removed.join(", ")}` : "nada para apagar");
   report.add("Limpeza", "Portas", busy.length ? "todo" : "ok", busy.length ? `ainda em uso (não foram abertas pelo setup): ${busy.join(", ")}` : "nenhum servidor ficou rodando");
 

@@ -81,3 +81,13 @@ export async function portOpen(port) {
   });
   return (await tryHost("127.0.0.1")) || (await tryHost("::1"));
 }
+
+/** A porta ficou livre em até timeoutMs? O Docker Desktop (wslrelay) segura a porta por um instante depois do compose down. */
+export async function waitPortFree(port, timeoutMs = 10_000) {
+  const end = Date.now() + timeoutMs;
+  while (await portOpen(port)) {
+    if (Date.now() > end) return false;
+    await sleep(250);
+  }
+  return true;
+}

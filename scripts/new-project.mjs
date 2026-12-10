@@ -526,7 +526,10 @@ async function main() {
   const lines = rl?.[Symbol.asyncIterator]();
   const ask = async (q) => {
     if (!lines) return "";
-    process.stdout.write(q);
+    // Pergunta numa linha e "> " na de baixo, dado ao readline: assim o Backspace não apaga a pergunta.
+    console.log(q.trimEnd());
+    rl.setPrompt("> ");
+    rl.prompt();
     const next = await lines.next();
     if (next.done) throw new Error("Entrada encerrada antes de responder todas as perguntas.");
     return next.value.trim();

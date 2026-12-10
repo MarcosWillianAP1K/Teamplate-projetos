@@ -16,7 +16,10 @@ export function createPrompt({ interactive, yes = false }) {
 
   async function ask(question) {
     if (ended) return null;
-    process.stdout.write(question);
+    // Pergunta numa linha e "> " na de baixo, dado ao readline: assim o Backspace não apaga a pergunta.
+    console.log(question.trimEnd());
+    rl.setPrompt("> ");
+    rl.prompt();
     const next = await lines.next();
     if (next.done) { ended = true; return null; }
     return next.value.trim();
