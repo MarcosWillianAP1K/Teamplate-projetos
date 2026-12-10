@@ -7,13 +7,18 @@
  * Docs: cada peça é um sim/não próprio, na ordem do campo "order". O formato do piece.json, dos marcadores
  * (@inject / @if) e dos tokens (__PROJECT_NAME__ ...) está documentado no AGENTS.md da raiz.
  *
+ * Depois de copiar, roda as integrações (scripts/integrations/<banco>.integration.js: o client do banco em cada camada)
+ * e copia o setup (scripts/setup/ + scripts/templates/<camada>/<id>.script.js) para o projeto: npm run setup.
+ *
  * Só usa a biblioteca padrão do Node (>= 20).
  */
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { copySetup, stackScriptPath } from "./setup/lib/copy.js";
 
 export const CATALOG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TEMPLATES = "TEMPLATES";
@@ -21,9 +26,22 @@ const LAYER_DIRS = ["frontend", "backend", "database", "docs", "extras"];
 const TYPE_ORDER = ["database", "backend", "frontend", "docs"];
 const TYPE_LABEL = { frontend: "Frontend", backend: "Backend", database: "Banco de dados", docs: "Docs" };
 const OPTIONS = ["tests", "ci", "docker"];
-const META_FILES = new Set(["piece.json", "AGENTS.md", "CLAUDE.md", "INTEGRATION.md", "ci.job.yml"]);
+const META_FILES = new Set(["piece.json", "AGENTS.md", "CLAUDE.md", "ci.job.yml"]);
 const SKIP_DIRS = new Set(["node_modules", "dist", "build", "coverage", ".git"]);
 const BINARY_EXT = new Set([".png", ".jpg", ".jpeg", ".gif", ".ico", ".webp", ".woff", ".woff2", ".ttf", ".pdf", ".zip"]);
+
+/** Integrações: { <id do banco>: módulo } de scripts/integrations/*.integration.js */
+export async function loadIntegrations(dir = path.join(CATALOG, "scripts", "integrations")) {
+  const out = {};
+  if (!fs.existsSync(dir)) return out;
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".integration.js")).sort()) {
+    const mod = (await import(pathToFileURL(path.join(dir, f)).href)).default;
+    if (!mod?.database || !mod.cases) throw new Error(`scripts/integrations/${f}: precisa exportar { database, cases }.`);
+    out[mod.database] = mod;
+  }
+  return out;
+}
+const INTEGRATIONS = await loadIntegrations();
 
 // ---------------------------------------------------------------------------
 // Utilitários
@@ -82,7 +100,7 @@ export function listPieces(catalog = CATALOG) {
       if (!TYPE_ORDER.includes(json.type)) throw new Error(`${file}: "type" inválido (${json.type}). Use ${TYPE_ORDER.join(", ")}.`);
       if (!json.target) throw new Error(`${file}: falta "target".`);
       if (json.choice && !(json.choice.default in (json.choice.options ?? {}))) throw new Error(`${file}: "choice.default" precisa ser uma das "choice.options".`);
-      pieces.push({ id: entry.name, dir: path.join(layerDir, entry.name), json });
+      pieces.push({ id: entry.name, layer, dir: path.join(layerDir, entry.name), json });
     }
   }
   return pieces.sort((a, b) => (a.json.order ?? 0) - (b.json.order ?? 0) || a.id.localeCompare(b.id));
@@ -183,7 +201,7 @@ export function demoteHeadings(md) {
  * Gera o projeto em options.dest (que não pode existir com conteúdo).
  * options: { name, dest, frontend, backend, database, docs, tests, ci, docker, catalog? }
  * frontend/backend/database/docs: id da peça ou null (Nenhum).
- * Retorna { dest, files, pending }.
+ * Retorna { dest, files, pending, project }.
  */
 export function generate(options) {
   const catalog = options.catalog ?? CATALOG;
@@ -239,7 +257,7 @@ export function generate(options) {
   const targetOf = (p) => (p.cfg.target === "." ? "" : p.cfg.target + "/");
   for (const p of selected) {
     const { cfg } = p;
-    const skipDirs = [cfg.adapters, cfg.docker && "docker"].filter(Boolean);
+    const skipDirs = ["adapters", cfg.docker && "docker"].filter(Boolean);
     for (const rel of walk(p.dir)) {
       if (META_FILES.has(rel) || matchesAny(rel, skipDirs) || matchesAny(rel, cfg.exclude)) continue;
       if (!flags.docker && matchesAny(rel, cfg.dockerFiles)) continue;
@@ -250,26 +268,37 @@ export function generate(options) {
     for (const flag of Object.keys(cfg.onlyIf ?? {})) {
       if (!(flag in flags)) throw new Error(`${p.id}/piece.json: "onlyIf.${flag}" usa uma opção desconhecida.`);
     }
-    const integration = path.join(p.dir, "INTEGRATION.md");
-    if (fs.existsSync(integration)) {
-      // Na raiz, o nome leva o id da peça: várias peças de docs não colidem.
-      add(cfg.target === "." ? `INTEGRATION-${p.id.toUpperCase()}.md` : `${cfg.target}/INTEGRATION.md`, { src: integration });
-    }
-    // Adapters: <adapters>/<tipo>-<linguagem>/ vai para a pasta da peça daquele tipo e linguagem
-    if (cfg.adapters) {
-      const adaptersDir = path.join(p.dir, cfg.adapters);
-      const available = fs.existsSync(adaptersDir) ? fs.readdirSync(adaptersDir) : [];
-      for (const other of selected) {
-        if (other === p || !other.cfg.lang) continue;
-        const key = `${other.cfg.type}-${other.cfg.lang}`;
-        if (available.includes(key)) {
-          const from = path.join(adaptersDir, key);
-          for (const rel of walk(from)) add(targetOf(other) + rel, { src: path.join(from, rel) });
-        } else if ((cfg.adapterRequired ?? []).includes(other.cfg.type)) {
-          pending.push(`A peça "${p.id}" não tem adapter para "${key}" (${other.id}): crie o client do banco em ${other.cfg.target}/ seguindo o ${cfg.target}/INTEGRATION.md.`);
+  }
+
+  // Integrações: a cola de cada banco com as camadas escolhidas (scripts/integrations/<banco>.integration.js)
+  const integrations = options.integrations ?? INTEGRATIONS;
+  const extraPackageJson = []; // [{ target, partial }] mesclado depois de escrever
+  for (const db of selected.filter((p) => p.cfg.type === "database")) {
+    const mod = integrations[db.id];
+    for (const other of selected.filter((p) => p !== db && p.cfg.lang)) {
+      const key = `${other.cfg.type}-${other.cfg.lang}`;
+      const fn = mod?.cases?.[key];
+      if (!fn) {
+        if ((mod?.required ?? ["backend"]).includes(other.cfg.type)) {
+          pending.push(`O banco "${db.id}" não tem integração para "${key}" (${other.id}): crie o caso "${key}" em scripts/integrations/${db.id}.integration.js.`);
         }
+        continue;
       }
+      fn({
+        piece: other, database: db, flags,
+        copyAdapter(name) {
+          const from = path.join(db.dir, "adapters", name);
+          if (!fs.existsSync(from)) throw new Error(`scripts/integrations/${db.id}.integration.js: não existe TEMPLATES/database/${db.id}/adapters/${name}/.`);
+          for (const rel of walk(from)) add(targetOf(other) + rel, { src: path.join(from, rel) });
+        },
+        addDependencies(target, partial) { extraPackageJson.push({ target, partial }); },
+      });
     }
+  }
+
+  // Script de setup de cada peça (scripts/templates/<camada>/<id>.script.js): obrigatório
+  for (const p of selected) {
+    if (!fs.existsSync(stackScriptPath(catalog, p.layer, p.id))) throw new Error(`Falta o script da stack: scripts/templates/${p.layer}/${p.id}.script.js (copie scripts/templates/_nova-peca.script.js).`);
   }
 
   // 2) Injeções declaradas pelas peças
@@ -307,7 +336,7 @@ export function generate(options) {
       "docker:logs": "docker compose logs -f",
     });
   }
-  rootPkg.scripts = { ...head, ...scripts, ...extra };
+  rootPkg.scripts = { setup: "node scripts/setup/setup.js", ...head, ...scripts, ...extra };
   add("package.json", { content: JSON.stringify(rootPkg, null, 2) + "\n" });
 
   // 4) docker-compose
@@ -368,10 +397,7 @@ export function generate(options) {
     ? ["| Comando | O que roda |", "|---|---|", ...scriptRows.map(([k, v]) => `| \`npm run ${k}\` | \`${v.replaceAll("|", "\\|")}\` |`)].join("\n")
     : "Nenhum script na raiz."];
 
-  const run = [];
-  if (rootPkg.scripts["install:all"]) run.push("1. Instale as dependências: `npm run install:all`.");
-  const envDirs = selected.filter((p) => p.cfg.target !== "." && [...plan.keys()].includes(`${p.cfg.target}/.env.example`)).map((p) => `\`${p.cfg.target}/\``);
-  if (envDirs.length) run.push(`${run.length + 1}. Crie os \`.env\`: copie o \`.env.example\` de ${envDirs.join(", ")} para \`.env\` na mesma pasta.`);
+  const run = ["1. Configure tudo: `npm run setup` (programas, `.env`, bibliotecas, chaves, migrations e testes padrão; pode rodar de novo quando quiser)."];
   if (rootPkg.scripts.dev) run.push(`${run.length + 1}. Rode em modo desenvolvimento: \`npm run dev\`.`);
   if (serviceNames.length) run.push(`${run.length + 1}. Ou rode tudo em Docker: \`docker compose up --build\`.`);
   inject.README_RUN = [run.length ? run.join("\n") : "Veja os comandos abaixo."];
@@ -390,23 +416,8 @@ export function generate(options) {
   parts.push(base("agents", "commands.md"));
   const arch = [base("agents", "overview.md").trimEnd(), ...parts.map((p) => demoteHeadings(p.trimEnd()))].join("\n\n---\n\n") + "\n";
   inject.ARCHITECTURE = [arch];
-  add("AGENTS.md", { content: base("agents", "integration.md") + "\n" + arch });
+  add("AGENTS.md", { content: base("agents", "final-check.md") + "\n" + arch });
   add("CLAUDE.md", { content: base("claude.template.md") });
-
-  // 8) INTEGRATION-ALL.md com cabeçalho do que foi escolhido
-  const integrationFiles = [...plan.keys()].filter((k) => /(^|\/)INTEGRATION(-[A-Z0-9-]+)?\.md$/.test(k)).sort();
-  inject.INTEGRATION_HEADER = [[
-    `> **Projeto:** ${name} — gerado em ${new Date().toLocaleDateString("sv-SE")} pelo catálogo de templates.`,
-    "",
-    inject.STACK_TABLE[0],
-    "",
-    "**Arquivos de integração neste projeto:**",
-    ...(integrationFiles.length ? integrationFiles.map((f) => `- \`${f}\``) : ["- nenhum (só este arquivo)"]),
-    "",
-    "**Pendências encontradas pelo gerador:**",
-    ...(pending.length ? pending.map((x) => `- ${x}`) : ["- nenhuma"]),
-  ].join("\n")];
-  add("INTEGRATION-ALL.md", { src: path.join(catalog, TEMPLATES, "INTEGRATION-ALL.md") });
 
   // 9) Escreve tudo, aplicando marcadores e tokens
   fs.mkdirSync(dest, { recursive: true });
@@ -420,9 +431,10 @@ export function generate(options) {
     fs.writeFileSync(out, entry.content ?? readText(entry.src));
   }
 
-  // package.json de cada pasta: dependências que outras peças declaram
-  for (const p of selected) {
-    for (const [target, partial] of Object.entries(p.cfg.packageJson ?? {})) {
+  // package.json de cada pasta: dependências que outras peças e as integrações declaram
+  const merges = [...selected.flatMap((p) => Object.entries(p.cfg.packageJson ?? {})), ...extraPackageJson.map((x) => [x.target, x.partial])];
+  {
+    for (const [target, partial] of merges) {
       const file = path.join(dest, target, "package.json");
       if (!fs.existsSync(file)) continue; // a camada não foi escolhida
       const pkg = deepMerge(JSON.parse(readText(file)), partial);
@@ -440,7 +452,15 @@ export function generate(options) {
     fs.writeFileSync(file, replaceTokens(text, project, rel.endsWith(".json")));
   }
 
-  return { dest, files: [...plan.keys()].sort(), pending };
+  // Setup do projeto: scripts/setup/ + o script de cada peça + project.json (npm run setup)
+  const setupProject = {
+    name, slug,
+    pieces: selected.map((p) => ({ id: p.id, layer: p.layer, type: p.cfg.type, target: p.cfg.target, label: p.cfg.label })),
+    flags,
+  };
+  copySetup({ catalog, root: dest, project: setupProject });
+
+  return { dest, files: [...plan.keys()].sort(), pending, project: setupProject };
 }
 
 // ---------------------------------------------------------------------------
@@ -616,14 +636,19 @@ async function main() {
     const result = generate(options);
     console.log(`\nProjeto criado em: ${result.dest}`);
     if (result.pending.length) {
-      console.log("\nPendências (também anotadas no INTEGRATION-ALL.md):");
+      console.log("\nAvisos (combinação sem integração mapeada):");
       for (const p of result.pending) console.log(`  - ${p}`);
     }
-    console.log("\nPróximo passo: abra a pasta do projeto na sua IA e escreva só:\n");
-    console.log("  ╔═══════════════════════════╗");
-    console.log("  ║    Faça a integração      ║");
-    console.log("  ╚═══════════════════════════╝\n");
-    console.log("Ela confere primeiro o que precisa estar instalado; se faltar algo, explica como instalar.\n");
+
+    // Setup: programas, .env, bibliotecas, chaves e testes. Roda o setup que foi copiado para o projeto.
+    const setupNow = await yesNo("setup", `\n${++n}. Configurar o projeto agora (npm run setup)? (s/n): `);
+    if (!setupNow) {
+      console.log(`\nQuando quiser configurar:\n  cd "${result.dest}"\n  npm run setup\n`);
+      return;
+    }
+    rl?.close(); // o setup usa o terminal
+    const res = spawnSync(process.execPath, [path.join(result.dest, "scripts", "setup", "setup.js"), ...(interactive ? [] : ["--yes", "--no-serve"])], { stdio: "inherit", cwd: result.dest });
+    process.exitCode = res.status ?? 1;
   } finally {
     rl?.close();
   }

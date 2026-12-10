@@ -56,15 +56,17 @@ test("demoteHeadings não mexe dentro de bloco de código", () => {
   assert.equal(demoteHeadings("# A\n```\n# fora\n```\n## B"), "## A\n```\n# fora\n```\n### B");
 });
 
-test("toda peça tem piece.json, INTEGRATION.md, AGENTS.md e CLAUDE.md", () => {
+test("toda peça tem AGENTS.md, CLAUDE.md e o script de setup em scripts/templates/<camada>/<id>.script.js", () => {
   for (const p of listPieces()) {
-    for (const f of ["INTEGRATION.md", "AGENTS.md", "CLAUDE.md"]) assert.ok(fs.existsSync(path.join(p.dir, f)), `${p.id} sem ${f}`);
+    for (const f of ["AGENTS.md", "CLAUDE.md"]) assert.ok(fs.existsSync(path.join(p.dir, f)), `${p.id} sem ${f}`);
+    assert.ok(fs.existsSync(path.join(CATALOG, "scripts", "templates", p.layer, `${p.id}.script.js`)), `${p.id} sem script de setup`);
+    assert.ok(!fs.existsSync(path.join(p.dir, "INTEGRATION.md")), `${p.id} ainda tem INTEGRATION.md`);
   }
 });
 
 test("Postgres + tudo: nome trocado, nada de marcador sobrando, AGENTS completo", () => {
   const p = gen({ ...ALL, database: "postgres-docker" });
-  for (const rel of p.list.filter((f) => f !== "INTEGRATION-ALL.md")) {
+  for (const rel of p.list.filter((f) => !f.startsWith("scripts/setup/"))) {
     assert.doesNotMatch(p.read(rel), /__PROJECT_|@inject|@if |@endif/, rel);
   }
   assert.equal(JSON.parse(p.read("Backend/package.json")).name, "black-ember-backend");
@@ -74,14 +76,15 @@ test("Postgres + tudo: nome trocado, nada de marcador sobrando, AGENTS completo"
   assert.match(p.read("docker-compose.yml"), /DB_HOST: postgres/);
   assert.match(p.read("Frontend/index.html"), /<title>Black Ember<\/title>/);
   const agents = p.read("AGENTS.md");
-  for (const s of ["integration:start", "Arquitetura do Backend", "Arquitetura do Frontend", "Arquitetura do Banco (PostgreSQL)",
+  for (const s of ["final-check:start", "Faça a verificação final", "Arquitetura do Backend", "Arquitetura do Frontend", "Arquitetura do Banco (PostgreSQL)",
     "Testes automatizados — siga assim", "CI/CD (GitHub Actions)", "Docker — siga assim", "Docs do projeto — siga assim", "Sprints — siga assim", "Tasks e cards — siga assim", "GitHub Projects", "Comandos do dia a dia"]) {
     assert.ok(agents.includes(s), `AGENTS.md sem "${s}"`);
   }
   assert.match(p.read("CLAUDE.md"), /@AGENTS\.md/);
   const arch = p.read("docs/architecture.md");
-  assert.ok(arch.includes("Arquitetura do Backend") && !arch.includes("integration:start"));
-  assert.ok(p.exists("INTEGRATION-ALL.md") && p.exists("Backend/INTEGRATION.md") && p.exists("INTEGRATION-DOCS-PROJETO.md") && p.exists("INTEGRATION-DOCS-SPRINTS.md") && p.exists("INTEGRATION-DOCS-TASKS.md"));
+  assert.ok(arch.includes("Arquitetura do Backend") && !arch.includes("final-check:start"));
+  assert.ok(!p.list.some((f) => /INTEGRATION/i.test(f)), "sobrou arquivo INTEGRATION");
+  assert.ok(!p.list.some((f) => f.includes("adapters/")), "pasta adapters copiada");
   assert.ok(p.exists(".github/workflows/ci.yml"));
 });
 
@@ -153,7 +156,7 @@ test("docs: as três peças com GitHub Projects", () => {
 
 test("docs: só tasks com Jira, sem site, sem templates de issue", () => {
   const p = gen({ docs: ["docs-tasks"], choices: { board: "jira" } });
-  assert.ok(p.exists("docs/DocsTasks/jira.md") && p.exists("INTEGRATION-DOCS-TASKS.md"));
+  assert.ok(p.exists("docs/DocsTasks/jira.md") && p.exists("scripts/setup/templates/docs/docs-tasks.script.js"));
   assert.ok(!p.exists("docs/DocsTasks/github-projects.md") && !p.exists(".github/ISSUE_TEMPLATE") && !p.exists("mkdocs.yml"));
   const agents = p.read("AGENTS.md");
   assert.match(agents, /### Jira/);
@@ -199,19 +202,29 @@ test("Neon: client com getPool no backend, pg instalado, sem container de banco"
   assert.ok(p.read("AGENTS.md").includes("Arquitetura do Banco (Neon)"));
 });
 
-test("toda peça declara Pré-requisitos e o INTEGRATION-ALL começa por eles", () => {
-  for (const p of listPieces()) {
-    assert.match(fs.readFileSync(path.join(p.dir, "INTEGRATION.md"), "utf8"), /^## Pré-requisitos/m, `${p.id} sem Pré-requisitos`);
+test("setup: project.json, scripts das peças escolhidas, script setup na raiz", () => {
+  const p = gen({ ...ALL, database: "supabase" });
+  const project = JSON.parse(p.read("scripts/setup/project.json"));
+  assert.equal(project.slug, "black-ember");
+  assert.deepEqual(project.pieces.map((x) => x.id).sort(), ["docs-projeto", "docs-sprints", "docs-tasks", "node-express-ts-mvc", "react-vite-tailwind-ts", "supabase"]);
+  assert.equal(project.flags.docker, true);
+  for (const f of ["setup.js", "links.js", "package.json", "lib/run.js", "lib/env.js", "templates/database/supabase.script.js", "templates/backend/node-express-ts-mvc.script.js"]) {
+    assert.ok(p.exists("scripts/setup/" + f), f);
   }
-  const p = gen({ ...ALL, database: "postgres-docker" });
-  const all = p.read("INTEGRATION-ALL.md");
-  assert.ok(all.indexOf("0. [ ] **Pré-requisitos") < all.indexOf("1. [ ] **Dependências"));
-  assert.ok(all.includes("docker compose version") && all.includes("Faça a integração"));
-  assert.ok(!p.read("Database/INTEGRATION.md").includes("PostgreSQL 16 (servidor"), "com Docker não pede Postgres local");
-  assert.ok(p.read("AGENTS.md").includes("Faça a integração"));
-  // sem pendência: limpeza automática e portas conferidas no fim
-  assert.ok(all.includes("**sem pedir aprovação**") && all.includes("Get-NetTCPConnection"));
-  for (const f of p.list.filter((f) => /INTEGRATION/.test(f))) {
-    assert.ok(!/registre (a|isso como) pendência/.test(p.read(f)), `${f} ainda manda deixar pendência`);
-  }
+  assert.ok(!p.exists("scripts/setup/templates/database/neon.script.js"), "copiou script de peça não escolhida");
+  assert.ok(!p.exists("scripts/integrations"), "integrações não vão para o projeto");
+  assert.equal(JSON.parse(p.read("package.json")).scripts.setup, "node scripts/setup/setup.js");
+  assert.match(p.read("README.md"), /npm run setup/);
+  assert.match(p.read("Database/.env.example"), /^SUPABASE_DB_URL=$/m);
+});
+
+test("integração: caso faltando vira aviso; addDependencies entra no package.json", () => {
+  const dest = path.join(tmp(), "p");
+  const r = generate({ name: "X", dest, backend: "node-express-ts-mvc", database: "neon", integrations: {} });
+  assert.ok(r.pending.some((m) => m.includes("backend-node")));
+  assert.ok(!fs.existsSync(path.join(dest, "Backend/core/database/neon.client.ts")));
+  const fake = { neon: { database: "neon", cases: { "backend-node": (ctx) => ctx.addDependencies("Backend", { dependencies: { leftpad: "1.0.0" } }) } } };
+  const d2 = path.join(tmp(), "p");
+  generate({ name: "X", dest: d2, backend: "node-express-ts-mvc", database: "neon", integrations: fake });
+  assert.equal(JSON.parse(fs.readFileSync(path.join(d2, "Backend/package.json"), "utf8")).dependencies.leftpad, "1.0.0");
 });

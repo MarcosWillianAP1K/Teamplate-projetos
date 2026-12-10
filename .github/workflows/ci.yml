@@ -1,7 +1,7 @@
 # =============================================================================
 # CI do catálogo de templates
 #   1. Testa o gerador (scripts/new-project.mjs).
-#   2. Gera combinações de peças com o próprio gerador e valida cada projeto gerado.
+#   2. Gera combinações de peças com o próprio gerador e valida cada uma com o npm run setup dela.
 # Peça nova? Acrescente uma combinação com ela na matriz "projeto-gerado".
 # =============================================================================
 
@@ -59,37 +59,15 @@ jobs:
           node-version: 22
 
       - name: Gerar o projeto
-        run: node scripts/new-project.mjs --name "CI Projeto" --dir "$RUNNER_TEMP" ${{ matrix.args }}
+        run: node scripts/new-project.mjs --name "CI Projeto" --dir "$RUNNER_TEMP" --setup no ${{ matrix.args }}
 
       - name: Nenhum marcador ou token sobrando
         working-directory: ${{ runner.temp }}/ci-projeto
         run: |
-          if grep -rn -e "@inject" -e "@if " -e "@endif" -e "__PROJECT_" --exclude=INTEGRATION-ALL.md .; then
+          if grep -rn -e "@inject" -e "@if " -e "@endif" -e "__PROJECT_" --exclude-dir=setup .; then
             echo "Sobrou marcador ou token no projeto gerado." && exit 1
           fi
 
-      - name: Instalar, checar tipos, testar e compilar cada camada
+      - name: Setup (programas, .env, bibliotecas, testes padrão, Docker e limpeza)
         working-directory: ${{ runner.temp }}/ci-projeto
-        run: |
-          for dir in Frontend Backend; do
-            [ -d "$dir" ] || continue
-            echo "::group::$dir"
-            npm --prefix "$dir" install --no-audit --no-fund
-            npm --prefix "$dir" run typecheck
-            if node -e "process.exit(require('./$dir/package.json').scripts.test ? 0 : 1)"; then npm --prefix "$dir" test; fi
-            npm --prefix "$dir" run build
-            echo "::endgroup::"
-          done
-
-      - name: Docs
-        working-directory: ${{ runner.temp }}/ci-projeto
-        run: |
-          if [ -f scripts/generate-docstrings-doc.js ]; then node scripts/generate-docstrings-doc.js; fi
-
-      - name: Validar o docker-compose
-        working-directory: ${{ runner.temp }}/ci-projeto
-        run: |
-          if [ -f docker-compose.yml ]; then
-            for f in */.env.example; do [ -f "$f" ] && cp "$f" "${f%.example}"; done
-            docker compose config --quiet
-          fi
+        run: npm run setup -- --yes --no-serve --no-docker

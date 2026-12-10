@@ -9,6 +9,7 @@
   },
   "scripts": {
     "new": "node scripts/new-project.mjs",
-    "test:script": "node --test scripts/new-project.test.mjs"
+    "test:script": "node --test scripts/new-project.test.mjs scripts/catalog.test.mjs scripts/setup/setup.test.mjs",
+    "setup": "node scripts/setup/setup.js"
   }
 }

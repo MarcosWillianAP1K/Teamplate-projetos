@@ -13,7 +13,7 @@ npm run new
 O script pergunta, nesta ordem:
 
 1. **Nome do projeto** (ex.: `Black Ember`). Vai para títulos, `package.json`, containers e nome do banco.
-2. **Caminho completo da pasta onde criar** (ex.: `C:UsersoceDesktop`; pode colar com aspas). O script confere na hora se a pasta existe. Enter = `meus-projetos/` dentro do catálogo. O script sempre cria uma pasta com o nome do projeto em kebab-case (`black-ember/`).
+2. **Caminho completo da pasta onde criar** (ex.: `C:\Users\voce\Desktop`; pode colar com aspas). O script confere na hora se a pasta existe. Enter = `meus-projetos/` dentro do catálogo. O script sempre cria uma pasta com o nome do projeto em kebab-case (`black-ember/`).
 3. **Frontend**, 4. **Backend**, 5. **Banco**: escolha pelo número, ou `0` para nenhum.
 6. **Docs do projeto?** s/n — o "brain": visão geral, requisitos, diagramas, arquitetura, evolução e testes, com site MkDocs.
 7. **Docs de sprints?** s/n — hub de sprints e template de planejamento e relatório.
@@ -22,31 +22,48 @@ O script pergunta, nesta ordem:
 10. **CI/CD do GitHub Actions?** s/n
 11. **Docker?** s/n. Com "não", nenhum arquivo de Docker é gerado.
 12. **Resumo e confirmação.** Nada é escrito antes do "s".
+13. **Configurar o projeto agora (`npm run setup`)?** Com "não", o script mostra como rodar depois.
 
-### Depois de gerar
+O `npm run new` já deixa cada arquivo no lugar certo, como um `git clone`: o client do banco escolhido vai para o backend (e para o front, quando o banco tem um) e as dependências dele entram no `package.json`. Quem faz essa cola são os scripts de `scripts/integrations/`.
 
-Abra a pasta do projeto na sua IA (Claude Code, Antigravity...) e escreva só:
+### Configurar: `npm run setup`
 
-> ## **Faça a integração**
+Na pasta do projeto:
 
-Primeiro a IA confere se está instalado tudo o que as stacks escolhidas precisam (Node, Python, Docker, psql, contas do Supabase/Neon...). Se faltar algo, ela **para sem mexer em nada** e explica a instalação passo a passo, com o link oficial. Instale, feche e abra o terminal, e mande **Faça a integração** de novo.
+```bash
+npm run setup
+```
 
-Com tudo instalado, a IA instala as dependências, cria os `.env`, liga as peças, testa cada stack (local e com Docker), apaga os arquivos de integração e, por fim, pergunta se você já tem documentação ou uma ideia do projeto.
+Pode rodar quantas vezes quiser. Na ordem:
+
+1. **Programas:** confere cada um (Node, Git, Docker ligado, Python...). Faltou? Mostra o link oficial; instale e aperte Enter, ou rode de novo depois.
+2. **`.env`:** cria a partir do `.env.example`, sem nunca sobrescrever.
+3. **Bibliotecas:** pergunta se instala as dependências.
+4. **Chaves:** lista as que faltam (só o nome e o arquivo). Coloque, salve e aperte Enter, ou rode de novo.
+5. **Migrations:** manuais por padrão (o setup diz o que rodar e onde). Para automatizar, preencha a variável que ele indica e rode de novo.
+6. **Testes padrão** de cada stack (tipos, testes, build) e a API de exemplo respondendo.
+7. **Docker:** `docker compose config` e, se quiser, sobe, confere e derruba os containers.
+8. **Limpeza:** apaga `dist`/`build`/`coverage` e confere que nenhuma porta ficou aberta.
+9. **Resumo** ✔/✖/⚠. Tudo ✔? Abra o projeto na sua IA e escreva só:
+
+> ## **Faça a verificação final**
+
+10. Por fim, pergunta se quer **rodar os servidores locais** (Ctrl+C derruba todos).
+
+Flags: `--yes` (sem perguntas), `--check` (só confere, não instala nem aplica nada), `--no-install`, `--no-docker`, `--no-serve`.
+
+Também dá para rodar `npm run setup` **no catálogo**: ele pergunta a pasta do projeto (ou `--dir "<caminho>"`) e oferece copiar os scripts de setup do catálogo para lá, sobrescrevendo os que estão no projeto (útil depois de atualizar o catálogo).
 
 ### Sem perguntas (CI e scripts)
 
 ```bash
-npm run new -- --name "Black Ember" --dir meus-projetos \
+npm run new -- --name "Black Ember" --dir ~/projetos --setup no \
   --frontend react-vite-tailwind-ts --backend node-express-ts-mvc --database postgres-docker \
   --docs-projeto yes --docs-sprints yes --docs-tasks yes --board jira \
   --tests yes --ci yes --docker yes
 ```
 
-Use `none` para pular uma camada. `--docs yes|no` liga ou desliga as três peças de docs de uma vez; `--board` é `github` (padrão) ou `jira`. `--dir` precisa ser um caminho completo (ex.: `C:UsersoceDesktop` ou `~/projetos`).
-
-### Sem o script (modo manual)
-
-Copie as pastas das peças de `TEMPLATES/` para o seu projeto (`Frontend/`, `Backend/`, `Database/`), copie `TEMPLATES/INTEGRATION-ALL.md` para a raiz e peça para a IA executá-lo. Os marcadores `@inject`/`@if` e os tokens `__PROJECT_NAME__` ficam para ela resolver.
+Use `none` para pular uma camada. `--docs yes|no` liga ou desliga as três peças de docs de uma vez; `--board` é `github` (padrão) ou `jira`. `--dir` precisa ser um caminho completo (ex.: `C:\Users\voce\Desktop` ou `~/projetos`). `--setup yes` roda o setup sem perguntas no fim.
 
 ## Peças disponíveis
 
@@ -65,9 +82,10 @@ Copie as pastas das peças de `TEMPLATES/` para o seu projeto (`Frontend/`, `Bac
 ## Adicionar uma stack nova
 
 1. Copie `TEMPLATES/_nova-peca/` para a camada certa (ex.: `TEMPLATES/backend/python-fastapi/`).
-2. Preencha `piece.json`, `AGENTS.md`, `INTEGRATION.md` e ponha o código da stack.
-3. Rode `npm run new` com a peça, com e sem Docker e testes, e `npm run test:script`.
-4. Acrescente a combinação na matriz do `.github/workflows/ci.yml` e a peça na tabela acima.
+2. Preencha `piece.json` e `AGENTS.md` e ponha o código da stack.
+3. Crie o script de setup `scripts/templates/<camada>/<id>.script.js` (copie `scripts/templates/_nova-peca.script.js`). Banco: crie também `scripts/integrations/<id>.integration.js`; linguagem nova: um caso nela em cada integração de banco.
+4. Rode `npm run test:script` (ele acusa script com nome errado, comando ou link que não existe e banco sem caso de integração). Depois rode `npm run new` com a peça, com e sem Docker e testes, e o `npm run setup` em cada projeto gerado.
+5. Acrescente a combinação na matriz do `.github/workflows/ci.yml` e a peça na tabela acima.
 
 O guia completo (formato do `piece.json`, marcadores, adapters e quando mexer no script) está no [AGENTS.md](AGENTS.md).
 
@@ -79,14 +97,18 @@ O guia completo (formato do `piece.json`, marcadores, adapters e quando mexer no
 │   ├── base/                  # Sempre copiado: .gitignore, README, .github, partes do AGENTS.md, compose, CI
 │   ├── frontend/<peça>/
 │   ├── backend/<peça>/
-│   ├── database/<peça>/       # Com adapters/ (client do banco para cada linguagem)
+│   ├── database/<peça>/       # Com adapters/<camada>-<lang>/ (client do banco, copiado pela integração)
 │   ├── docs/<peça>/           # Docs: projeto, sprints e tasks (cada uma opcional)
 │   ├── extras/                # Para peças extras futuras (vazia por enquanto)
-│   ├── _nova-peca/            # Esqueleto para criar peças novas (ignorado pelo script)
-│   └── INTEGRATION-ALL.md     # Guia de integração copiado para cada projeto
+│   └── _nova-peca/            # Esqueleto para criar peças novas (ignorado pelo script)
 ├── scripts/
 │   ├── new-project.mjs        # O gerador (npm run new), só Node, sem dependências
-│   └── new-project.test.mjs   # Testes do gerador (npm run test:script)
+│   ├── new-project.test.mjs   # Testes do gerador (npm run test:script)
+│   ├── catalog.test.mjs       # Confere que cada peça, script de setup e integração batem entre si
+│   ├── integrations/          # <banco>.integration.js: a cola de cada banco com cada linguagem (roda no npm run new)
+│   ├── templates/<camada>/    # <id>.script.js: programas, instalação, chaves, testes e servidor de cada peça
+│   ├── setup/                 # npm run setup (copiado para cada projeto, com os scripts das peças escolhidas)
+│   └── links.js               # Links oficiais de download mostrados pelo setup
 ├── meus-projetos/             # Destino padrão dos projetos gerados (ignorado pelo git)
 ├── .github/workflows/ci.yml   # Testa o gerador e valida combinações de peças
 ├── AGENTS.md                  # Regras do catálogo e guia de peças novas
@@ -98,4 +120,5 @@ O guia completo (formato do `piece.json`, marcadores, adapters e quando mexer no
 | Comando | O que faz |
 |---|---|
 | `npm run new` | Gera um projeto |
-| `npm run test:script` | Testa o gerador |
+| `npm run test:script` | Testa o gerador e o setup |
+| `npm run setup` | Configura um projeto gerado (pergunta a pasta; pode copiar os scripts de setup para ele) |

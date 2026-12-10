@@ -2,24 +2,10 @@
   "type": "database",
   "label": "PostgreSQL 16 (Docker) + Adminer",
   "target": "Database",
-  "adapters": "adapters",
-  "adapterRequired": [
-    "backend"
-  ],
   "inject": {
     "BACKEND_ENV": "\n# ==============================================================================\n# BANCO DE DADOS POSTGRESQL (Docker / VPS)\n# ==============================================================================\n# Host local é 'localhost'; entre containers docker compose é 'postgres'.\nDB_HOST=localhost\nDB_PORT=5432\nDB_USER=postgres\nDB_PASSWORD=postgres\nDB_NAME=__PROJECT_SNAKE___db\nDB_SSL=false\nDATABASE_URL=postgresql://postgres:postgres@localhost:5432/__PROJECT_SNAKE___db\n\n# ==============================================================================\n# AUTENTICAÇÃO JWT PRÓPRIA\n# ==============================================================================\nJWT_SECRET=chave_secreta_jwt_desenvolvimento_trocar_na_vps\nJWT_EXPIRES_IN=7d",
     "COMPOSE_BACKEND_ENV": "DATABASE_URL: postgresql://postgres:postgres@postgres:5432/__PROJECT_SNAKE___db\nDB_HOST: postgres\nDB_PORT: 5432\nDB_USER: postgres\nDB_PASSWORD: postgres\nDB_NAME: __PROJECT_SNAKE___db",
     "COMPOSE_BACKEND_DEPENDS_ON": "depends_on:\n  postgres:\n    condition: service_healthy"
-  },
-  "packageJson": {
-    "Backend": {
-      "dependencies": {
-        "pg": "^8.11.3"
-      },
-      "devDependencies": {
-        "@types/pg": "^8.11.0"
-      }
-    }
   },
   "dockerFiles": [
     "Dockerfile",
